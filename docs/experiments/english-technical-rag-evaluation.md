@@ -3,7 +3,9 @@
 **Historical v1 report.** The 2026-10-12 evidence review corrected these draft
 labels. Consult the [review findings and v2 rescored results](technical-evidence-review.md)
 for current measurements; the original labels/artifacts below remain preserved.
-No retrieval settings were retuned. The runner now defaults to v2, so reproducing
+No retrieval settings were retuned. The current labels are v3; see the
+[independent AI label review](technical-independent-label-review.md) for current scores.
+The runner now defaults to v3, so reproducing
 this report requires explicitly selecting the original v1 manifest.
 
 Recorded for #77–#79 on 2026-10-10. This extends quality evaluation; #80's runtime

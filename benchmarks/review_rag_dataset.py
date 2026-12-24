@@ -23,7 +23,8 @@ def review_packet(path: Path = DEFAULT_TECHNICAL_DATASET) -> str:
         "Quoted display omits trailing whitespace; canonical source bytes and labelled offsets "
         "remain unchanged.",
         "",
-        "All annotations are authored drafts. An independent reviewer must check the question, "
+        "Draft annotations await independent review; approved ones name their reviewer, which may "
+        "be an AI. An independent reviewer must check the question, "
         "answerability, required facts, each complete alternative, source revision and offsets, "
         "category and grouping. Check surrounding source context, not just the excerpt. "
         "Record disagreements and resolve them before approval. Do not infer correctness from "
@@ -56,6 +57,17 @@ def review_packet(path: Path = DEFAULT_TECHNICAL_DATASET) -> str:
                     "Independent human approval remains pending.",
                     "",
                     *[f"- {note}" for note in ai_review["notes"]],
+                    "",
+                ]
+            )
+        second_review = raw_queries[query.query_id].get("independent_ai_review")
+        if second_review:
+            lines.extend(
+                [
+                    f"Independent AI review: **{second_review['decision']}** by "
+                    f"{second_review['reviewer']}, {second_review['date']}.",
+                    "",
+                    *[f"- {note}" for note in second_review["notes"]],
                     "",
                 ]
             )

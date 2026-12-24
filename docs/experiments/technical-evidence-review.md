@@ -1,5 +1,8 @@
 # Evidence review and corrected benchmark results
 
+**Superseded for current scores** by the [independent AI label review](technical-independent-label-review.md)
+(v3 labels). The v2 results below are kept as recorded.
+
 Reviewed on 2026-10-12 at the user's request. This is **AI self-review by Codex**,
 which authored the initial annotations. All 136 current-workload questions were
 reviewed: 124 main questions and 12 separate published-PDF questions. Independent
@@ -112,7 +115,7 @@ default changes or runtime performance measurements were made.
 - [Historical v1 report](english-technical-rag-evaluation.md), original manifests
   named dataset.json and v1 artifacts remain available for comparison.
 
-The main runner defaults to v2. Reproduce regrading with the pinned tokenizer
+The main runner now defaults to v3, so pass the v2 manifest explicitly. Reproduce regrading with the pinned tokenizer
 from the historical report; no embedding model or running server is needed:
 
 ```bash
@@ -126,7 +129,9 @@ python -m benchmarks.replay_answer_evidence \
   --artifact benchmarks/results/technical-v1-answers-qwen-05b.json.gz \
   --dataset benchmarks/data/retrieval/technical-v1/dataset-v2.json \
   --output /tmp/technical-v2-answer-evidence-replay.json.gz
-python -m benchmarks.review_rag_dataset --output /tmp/technical-v2-review.md
+python -m benchmarks.review_rag_dataset \
+  --dataset benchmarks/data/retrieval/technical-v1/dataset-v2.json \
+  --output /tmp/technical-v2-review.md
 ```
 
 Apply the same retrieval replay command to the other three main retrieval artifacts;

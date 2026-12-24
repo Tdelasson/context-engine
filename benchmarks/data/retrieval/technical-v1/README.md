@@ -1,8 +1,12 @@
-# English technical-workbench evaluation: immutable v1 and corrected v2
+# English technical-workbench evaluation: immutable v1 and v2, current v3
+
+`dataset-v3.json` is the current runner default. An AI other than the author reviewed every
+label on 2026-12-24 and corrected 42; the 82 unchanged labels are approved by that reviewer and
+the corrected ones stay `draft`. No human has reviewed them. See the
+[review and v3 scores](../../../../docs/experiments/technical-independent-label-review.md).
 
 `dataset.json` preserves the original v1 labels and historical results.
-`dataset-v2.json` is the 2026-10-12 AI evidence-review revision and is the current
-runner default. It uses identical source bytes, questions, groups and splits.
+`dataset-v2.json` is the 2026-10-12 AI self-review revision. It uses identical source bytes, questions, groups and splits.
 Every query records its AI self-review decision and rationale separately from the
 unchanged independent-review fields. No independent or human approval is claimed.
 The [review findings and rescored results](../../../../docs/experiments/technical-evidence-review.md)
@@ -61,13 +65,13 @@ Any later tuning after inspection needs a new held-out revision.
 
 ## Review and versioning
 
-Annotations were authored by Codex and checked against pinned source text, but are
-**drafts awaiting independent review**. Mechanical coordinate/hash checks do not
+Annotations were authored by Codex and checked against pinned source text. In v1 and v2
+they are **drafts awaiting independent review**; v3 records an independent AI review. Mechanical coordinate/hash checks do not
 establish semantic correctness. The concrete [review packet](../../../../docs/experiments/technical-v1-annotation-review.md)
 contains every query, reference fact and alternative location.
 Generate it with `python -m benchmarks.review_rag_dataset --output /path/review.md`.
-That command now produces v2; explicitly supply the v1 manifest to regenerate its
-historical packet. The machine-readable review ledger is
+That command now produces v3; explicitly supply an older manifest to regenerate its
+packet. The machine-readable review ledger is
 `../evidence-review-2026-10-12.json`.
 
 An independent reviewer checks the full question, reference fact, source context,

@@ -1,5 +1,9 @@
 # Published technical PDF diagnostic v1
 
+`dataset-v3.json` is current: an AI other than the author approved all 12 labels unchanged on
+2026-12-24 ([review](../../../../docs/experiments/technical-independent-label-review.md)).
+No human has reviewed them.
+
 The original `dataset.json` and v1 artifacts are preserved. `dataset-v2.json` records
 the 2026-10-12 AI evidence-review corrections without changing PDF bytes, extraction,
 questions or splits. For v2 runs, explicitly supply that manifest. AI self-review

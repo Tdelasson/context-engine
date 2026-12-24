@@ -1,0 +1,1033 @@
+{
+  "artifact": "technical-v2-qdrant-128-16.json.gz",
+  "strict": {
+    "dataset_id": "english-technical-v3",
+    "dataset_sha256": "430d27c347ae5ec98d30c3baeed9b8a8256ae2c8be3b6e072064b0b7914ccd24",
+    "ignore_declarations": false,
+    "paths": {
+      "dense": {
+        "candidates_20": {
+          "estimate": 0.8090909090909091,
+          "interval_95": [
+            0.6111111111111112,
+            0.9727272727272728
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "ranked_5": {
+          "estimate": 0.5,
+          "interval_95": [
+            0.37037037037037035,
+            0.6228070175438597
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "selected": {
+          "estimate": 0.5,
+          "interval_95": [
+            0.37037037037037035,
+            0.6228070175438597
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "all_required": 0.4909090909090909,
+        "mean_tokens": 3751.2950819672133,
+        "losses": {
+          "found_but_ranked_too_low": 19,
+          "not_found": 13
+        }
+      },
+      "hybrid": {
+        "candidates_20": {
+          "estimate": 0.8636363636363636,
+          "interval_95": [
+            0.7636363636363637,
+            0.9454545454545454
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "ranked_5": {
+          "estimate": 0.6181818181818182,
+          "interval_95": [
+            0.46296296296296297,
+            0.7636363636363637
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "selected": {
+          "estimate": 0.6181818181818182,
+          "interval_95": [
+            0.46296296296296297,
+            0.7636363636363637
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "all_required": 0.5818181818181818,
+        "mean_tokens": 3829.72131147541,
+        "losses": {
+          "found_but_ranked_too_low": 15,
+          "not_found": 9
+        }
+      },
+      "lexical": {
+        "candidates_20": {
+          "estimate": 0.7636363636363637,
+          "interval_95": [
+            0.6545454545454545,
+            0.8888888888888888
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "ranked_5": {
+          "estimate": 0.6181818181818182,
+          "interval_95": [
+            0.5454545454545454,
+            0.6909090909090909
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "selected": {
+          "estimate": 0.6181818181818182,
+          "interval_95": [
+            0.5454545454545454,
+            0.6909090909090909
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "all_required": 0.5636363636363636,
+        "mean_tokens": 3796.7049180327867,
+        "losses": {
+          "found_but_ranked_too_low": 9,
+          "not_found": 15
+        }
+      },
+      "reranked": {
+        "candidates_20": {
+          "estimate": 0.8636363636363636,
+          "interval_95": [
+            0.7636363636363637,
+            0.9454545454545454
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "ranked_5": {
+          "estimate": 0.7090909090909091,
+          "interval_95": [
+            0.6090909090909091,
+            0.8181818181818182
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "selected": {
+          "estimate": 0.7090909090909091,
+          "interval_95": [
+            0.6090909090909091,
+            0.8181818181818182
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "all_required": 0.6727272727272727,
+        "mean_tokens": 3829.8852459016393,
+        "losses": {
+          "found_but_ranked_too_low": 9,
+          "not_found": 9
+        }
+      }
+    },
+    "per_query_selected_recall": {
+      "hashlib-new": {
+        "dense": 1.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "hashlib-update": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "hashlib-digest": {
+        "dense": 0.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "hashlib-hexdigest": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 0.0,
+        "reranked": 1.0
+      },
+      "base64-b64encode": {
+        "dense": 0.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "base64-b64decode": {
+        "dense": 0.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "base64-urlsafe_b64encode": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "base64-b32encode": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "bz2-open": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "bz2-compress": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "bz2-decompress": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "bz2-BZ2Compressor": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "sqlite3-connect": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 0.0,
+        "reranked": 1.0
+      },
+      "sqlite3-complete_statement": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "sqlite3-register_adapter": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "sqlite3-register_converter": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "tempfile-TemporaryFile": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "tempfile-NamedTemporaryFile": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "tempfile-TemporaryDirectory": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "tempfile-mkstemp": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "glob-glob": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "glob-iglob": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "glob-escape": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 1.0,
+        "reranked": 0.0
+      },
+      "glob-translate": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "fnmatch-fnmatch": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "fnmatch-fnmatchcase": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "fnmatch-filter": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "fnmatch-translate": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "collections-Counter": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "collections-deque": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "collections-defaultdict": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "collections-namedtuple": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "heapq-heappush": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "heapq-heappop": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 1.0
+      },
+      "heapq-heapify": {
+        "dense": 0.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "heapq-heappushpop": {
+        "dense": 0.0,
+        "hybrid": 1.0,
+        "lexical": 0.0,
+        "reranked": 1.0
+      },
+      "decimal-Decimal": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "decimal-getcontext": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "decimal-localcontext": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "decimal-setcontext": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "fractions-Fraction": {
+        "dense": 0.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "fractions-as_integer_ratio": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "fractions-limit_denominator": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "fractions-from_float": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "argparse-ArgumentParser": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "argparse-parse_args": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "argparse-add_subparsers": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 1.0
+      },
+      "argparse-parse_known_args": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "compound-base64-urlsafe_b64encode-hashlib-hexdigest": {
+        "dense": 0.0,
+        "hybrid": 1.0,
+        "lexical": 0.5,
+        "reranked": 1.0
+      },
+      "compound-bz2-BZ2Compressor-sqlite3-register_adapter": {
+        "dense": 1.0,
+        "hybrid": 0.5,
+        "lexical": 0.5,
+        "reranked": 0.5
+      },
+      "compound-tempfile-mkstemp-fnmatch-fnmatchcase": {
+        "dense": 0.5,
+        "hybrid": 0.5,
+        "lexical": 0.5,
+        "reranked": 0.5
+      },
+      "compound-collections-Counter-heapq-heappop": {
+        "dense": 0.0,
+        "hybrid": 0.5,
+        "lexical": 0.5,
+        "reranked": 0.5
+      },
+      "compound-decimal-localcontext-fractions-limit_denominator": {
+        "dense": 0.0,
+        "hybrid": 0.5,
+        "lexical": 0.5,
+        "reranked": 1.0
+      },
+      "compound-glob-escape-argparse-parse_known_args": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.5,
+        "reranked": 0.5
+      },
+      "pdf-two-page": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      }
+    }
+  },
+  "declarations_ignored": {
+    "dataset_id": "english-technical-v3",
+    "dataset_sha256": "430d27c347ae5ec98d30c3baeed9b8a8256ae2c8be3b6e072064b0b7914ccd24",
+    "ignore_declarations": true,
+    "paths": {
+      "dense": {
+        "candidates_20": {
+          "estimate": 0.8181818181818182,
+          "interval_95": [
+            0.6388888888888888,
+            0.9727272727272728
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "ranked_5": {
+          "estimate": 0.5,
+          "interval_95": [
+            0.37037037037037035,
+            0.6228070175438597
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "selected": {
+          "estimate": 0.5,
+          "interval_95": [
+            0.37037037037037035,
+            0.6228070175438597
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "all_required": 0.4909090909090909,
+        "mean_tokens": 3751.2950819672133,
+        "losses": {
+          "found_but_ranked_too_low": 20,
+          "not_found": 12
+        }
+      },
+      "hybrid": {
+        "candidates_20": {
+          "estimate": 0.8636363636363636,
+          "interval_95": [
+            0.7636363636363637,
+            0.9454545454545454
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "ranked_5": {
+          "estimate": 0.6454545454545455,
+          "interval_95": [
+            0.49074074074074076,
+            0.7857142857142857
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "selected": {
+          "estimate": 0.6454545454545455,
+          "interval_95": [
+            0.49074074074074076,
+            0.7857142857142857
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "all_required": 0.6,
+        "mean_tokens": 3829.72131147541,
+        "losses": {
+          "found_but_ranked_too_low": 13,
+          "not_found": 9
+        }
+      },
+      "lexical": {
+        "candidates_20": {
+          "estimate": 0.7818181818181819,
+          "interval_95": [
+            0.6727272727272727,
+            0.9
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "ranked_5": {
+          "estimate": 0.6363636363636364,
+          "interval_95": [
+            0.5555555555555556,
+            0.7142857142857143
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "selected": {
+          "estimate": 0.6363636363636364,
+          "interval_95": [
+            0.5555555555555556,
+            0.7142857142857143
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "all_required": 0.5818181818181818,
+        "mean_tokens": 3796.7049180327867,
+        "losses": {
+          "found_but_ranked_too_low": 9,
+          "not_found": 14
+        }
+      },
+      "reranked": {
+        "candidates_20": {
+          "estimate": 0.8636363636363636,
+          "interval_95": [
+            0.7636363636363637,
+            0.9454545454545454
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "ranked_5": {
+          "estimate": 0.7272727272727273,
+          "interval_95": [
+            0.6203703703703703,
+            0.8272727272727273
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "selected": {
+          "estimate": 0.7272727272727273,
+          "interval_95": [
+            0.6203703703703703,
+            0.8272727272727273
+          ],
+          "queries": 55,
+          "groups": 6,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "all_required": 0.6909090909090909,
+        "mean_tokens": 3829.8852459016393,
+        "losses": {
+          "found_but_ranked_too_low": 8,
+          "not_found": 9
+        }
+      }
+    },
+    "per_query_selected_recall": {
+      "hashlib-new": {
+        "dense": 1.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "hashlib-update": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "hashlib-digest": {
+        "dense": 0.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "hashlib-hexdigest": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 0.0,
+        "reranked": 1.0
+      },
+      "base64-b64encode": {
+        "dense": 0.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "base64-b64decode": {
+        "dense": 0.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "base64-urlsafe_b64encode": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "base64-b32encode": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "bz2-open": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "bz2-compress": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "bz2-decompress": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "bz2-BZ2Compressor": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "sqlite3-connect": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 0.0,
+        "reranked": 1.0
+      },
+      "sqlite3-complete_statement": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "sqlite3-register_adapter": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "sqlite3-register_converter": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "tempfile-TemporaryFile": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "tempfile-NamedTemporaryFile": {
+        "dense": 0.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "tempfile-TemporaryDirectory": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "tempfile-mkstemp": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "glob-glob": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "glob-iglob": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "glob-escape": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 1.0,
+        "reranked": 0.0
+      },
+      "glob-translate": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "fnmatch-fnmatch": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "fnmatch-fnmatchcase": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "fnmatch-filter": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "fnmatch-translate": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "collections-Counter": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "collections-deque": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "collections-defaultdict": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "collections-namedtuple": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "heapq-heappush": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "heapq-heappop": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 1.0
+      },
+      "heapq-heapify": {
+        "dense": 0.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "heapq-heappushpop": {
+        "dense": 0.0,
+        "hybrid": 1.0,
+        "lexical": 0.0,
+        "reranked": 1.0
+      },
+      "decimal-Decimal": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "decimal-getcontext": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "decimal-localcontext": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "decimal-setcontext": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "fractions-Fraction": {
+        "dense": 0.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "fractions-as_integer_ratio": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "fractions-limit_denominator": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "fractions-from_float": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "argparse-ArgumentParser": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "argparse-parse_args": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "argparse-add_subparsers": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 1.0
+      },
+      "argparse-parse_known_args": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      },
+      "compound-base64-urlsafe_b64encode-hashlib-hexdigest": {
+        "dense": 0.0,
+        "hybrid": 1.0,
+        "lexical": 0.5,
+        "reranked": 1.0
+      },
+      "compound-bz2-BZ2Compressor-sqlite3-register_adapter": {
+        "dense": 1.0,
+        "hybrid": 0.5,
+        "lexical": 0.5,
+        "reranked": 0.5
+      },
+      "compound-tempfile-mkstemp-fnmatch-fnmatchcase": {
+        "dense": 0.5,
+        "hybrid": 0.5,
+        "lexical": 0.5,
+        "reranked": 0.5
+      },
+      "compound-collections-Counter-heapq-heappop": {
+        "dense": 0.0,
+        "hybrid": 0.5,
+        "lexical": 0.5,
+        "reranked": 0.5
+      },
+      "compound-decimal-localcontext-fractions-limit_denominator": {
+        "dense": 0.0,
+        "hybrid": 0.5,
+        "lexical": 0.5,
+        "reranked": 1.0
+      },
+      "compound-glob-escape-argparse-parse_known_args": {
+        "dense": 0.0,
+        "hybrid": 0.5,
+        "lexical": 0.5,
+        "reranked": 0.5
+      },
+      "pdf-two-page": {
+        "dense": 1.0,
+        "hybrid": 1.0,
+        "lexical": 1.0,
+        "reranked": 1.0
+      }
+    }
+  }
+}

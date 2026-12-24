@@ -1,0 +1,915 @@
+{
+  "reviewer": "Claude Opus 5.6 (AI, delegated by the repository owner)",
+  "reviewer_kind": "independent-ai-review",
+  "date": "2026-12-24",
+  "human_review": false,
+  "reviews": [
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "json-dumps",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "json-load",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "json-JSONDecoder",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "json-JSONEncoder",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "csv-reader",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "csv-writer",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "csv-DictReader",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "csv-DictWriter",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "pickle-dump",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "pickle-dumps",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "pickle-load",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "pickle-loads",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "hashlib-new",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use.",
+        "Added another complete passage. The worked example constructs a hash object from an algorithm name."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "hashlib-update",
+      "decision": "corrected",
+      "notes": [
+        "Added the statement alone as sufficient: it identifies its subject without the declaration."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "hashlib-digest",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "hashlib-hexdigest",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "base64-b64encode",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "base64-b64decode",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "base64-urlsafe_b64encode",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "base64-b32encode",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "gzip-open",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "gzip-compress",
+      "decision": "corrected",
+      "notes": [
+        "Added another complete passage. The worked example compresses bytes to gzip without a file."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "gzip-decompress",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "gzip-GzipFile",
+      "decision": "corrected",
+      "notes": [
+        "Added the statement alone as sufficient: it identifies its subject without the declaration."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "bz2-open",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "bz2-compress",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "bz2-decompress",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "bz2-BZ2Compressor",
+      "decision": "corrected",
+      "notes": [
+        "Added another complete passage. The module overview states both halves of the fact."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "lzma-open",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "lzma-compress",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "lzma-decompress",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "lzma-LZMACompressor",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "zlib-adler32",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "zlib-crc32",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "zlib-compress",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "zlib-decompress",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "sqlite3-connect",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "sqlite3-complete_statement",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "sqlite3-register_adapter",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "sqlite3-register_converter",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "pathlib-PurePath",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "pathlib-PurePosixPath",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "pathlib-PureWindowsPath",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "pathlib-Path",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "shutil-copyfile",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "shutil-copy",
+      "decision": "corrected",
+      "notes": [
+        "Added the statement alone as sufficient: it identifies its subject without the declaration."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "shutil-copy2",
+      "decision": "corrected",
+      "notes": [
+        "Added the statement alone as sufficient: it identifies its subject without the declaration."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "shutil-rmtree",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "tempfile-TemporaryFile",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "tempfile-NamedTemporaryFile",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "tempfile-TemporaryDirectory",
+      "decision": "corrected",
+      "notes": [
+        "Added the statement alone as sufficient: it identifies its subject without the declaration."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "tempfile-mkstemp",
+      "decision": "corrected",
+      "notes": [
+        "Added the statement alone as sufficient: it identifies its subject without the declaration."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "glob-glob",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "glob-iglob",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "glob-escape",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "glob-translate",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "fnmatch-fnmatch",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "fnmatch-fnmatchcase",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "fnmatch-filter",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "fnmatch-translate",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "re-search",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "re-match",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "re-fullmatch",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "re-findall",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "collections-Counter",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use.",
+        "Added the statement alone as sufficient: it identifies its subject without the declaration."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "collections-deque",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use.",
+        "Added the statement alone as sufficient: it identifies its subject without the declaration."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "collections-defaultdict",
+      "decision": "corrected",
+      "notes": [
+        "Added the statement alone as sufficient: it identifies its subject without the declaration."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "collections-namedtuple",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "heapq-heappush",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "heapq-heappop",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "heapq-heapify",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "heapq-heappushpop",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "bisect-bisect_left",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "bisect-bisect_right",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "bisect-insort_left",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "bisect-insort_right",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "statistics-mean",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "statistics-median",
+      "decision": "corrected",
+      "notes": [
+        "Added the statement alone as sufficient: it identifies its subject without the declaration."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "statistics-mode",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use.",
+        "Added the statement alone as sufficient: it identifies its subject without the declaration."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "statistics-stdev",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "decimal-Decimal",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use.",
+        "Added the statement alone as sufficient: it identifies its subject without the declaration."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "decimal-getcontext",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "decimal-localcontext",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "decimal-setcontext",
+      "decision": "corrected",
+      "notes": [
+        "Added another complete passage. The tutorial says setcontext makes another context active."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "fractions-Fraction",
+      "decision": "corrected",
+      "notes": [
+        "Added the statement alone as sufficient: it identifies its subject without the declaration."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "fractions-as_integer_ratio",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "fractions-limit_denominator",
+      "decision": "corrected",
+      "notes": [
+        "Dropped text the reference fact does not use."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "fractions-from_float",
+      "decision": "corrected",
+      "notes": [
+        "Added the statement alone as sufficient: it identifies its subject without the declaration."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "itertools-count",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "itertools-cycle",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "itertools-repeat",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "itertools-chain",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "argparse-ArgumentParser",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "argparse-parse_args",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "argparse-add_subparsers",
+      "decision": "corrected",
+      "notes": [
+        "Added the statement alone as sufficient: it identifies its subject without the declaration."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "argparse-parse_known_args",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "compound-json-dumps-pickle-dumps",
+      "decision": "corrected",
+      "notes": [
+        "Same change as json-dumps."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "compound-csv-reader-gzip-decompress",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "compound-lzma-compress-zlib-compress",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "compound-pathlib-Path-shutil-copy2",
+      "decision": "corrected",
+      "notes": [
+        "Same change as shutil-copy2."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "compound-re-fullmatch-bisect-bisect_left",
+      "decision": "corrected",
+      "notes": [
+        "Same change as bisect-bisect_left."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "compound-statistics-mean-itertools-count",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "compound-base64-urlsafe_b64encode-hashlib-hexdigest",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "compound-bz2-BZ2Compressor-sqlite3-register_adapter",
+      "decision": "corrected",
+      "notes": [
+        "Same change as bz2-BZ2Compressor."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "compound-tempfile-mkstemp-fnmatch-fnmatchcase",
+      "decision": "corrected",
+      "notes": [
+        "Same change as tempfile-mkstemp."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "compound-collections-Counter-heapq-heappop",
+      "decision": "corrected",
+      "notes": [
+        "Same change as collections-Counter.",
+        "Same change as heapq-heappop."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "compound-decimal-localcontext-fractions-limit_denominator",
+      "decision": "corrected",
+      "notes": [
+        "Same change as decimal-localcontext.",
+        "Same change as fractions-limit_denominator."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "compound-glob-escape-argparse-parse_known_args",
+      "decision": "corrected",
+      "notes": [
+        "Same change as glob-escape."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "unsupported-1",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "unsupported-2",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "unsupported-3",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "unsupported-4",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "unsupported-5",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "unsupported-6",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "unsupported-7",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "unsupported-8",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "unsupported-9",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "unsupported-10",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "unsupported-11",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "unsupported-12",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "stress-revision",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "stress-old-revision",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "stress-distractor",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-v3",
+      "query_id": "pdf-two-page",
+      "decision": "corrected",
+      "notes": [
+        "The filtering fact was labelled with a blank line; it now covers the filtering paragraph."
+      ]
+    },
+    {
+      "dataset_id": "english-technical-pdf-v3",
+      "query_id": "pdf-venv-isolation",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-pdf-v3",
+      "query_id": "pdf-venv-module",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-pdf-v3",
+      "query_id": "pdf-venv-activation",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-pdf-v3",
+      "query_id": "pdf-pip-version",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-pdf-v3",
+      "query_id": "pdf-pip-freeze",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-pdf-v3",
+      "query_id": "pdf-pip-show-list",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-pdf-v3",
+      "query_id": "pdf-argparse-help",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-pdf-v3",
+      "query_id": "pdf-argparse-positional",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-pdf-v3",
+      "query_id": "pdf-argparse-optional",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-pdf-v3",
+      "query_id": "pdf-argparse-store-true",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-pdf-v3",
+      "query_id": "pdf-argparse-count",
+      "decision": "approved",
+      "notes": []
+    },
+    {
+      "dataset_id": "english-technical-pdf-v3",
+      "query_id": "pdf-argparse-exclusive",
+      "decision": "approved",
+      "notes": []
+    }
+  ]
+}

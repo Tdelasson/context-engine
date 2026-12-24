@@ -74,7 +74,9 @@ cases. It does not certify private production documents or choose defaults by it
 No latency, memory, capacity or load benchmark is added; those measurements remain #80.
 
 Evidence-label repairs are published as new manifests while preserving the original
-labels/artifacts. AI self-review records are separate from independent approval.
+labels/artifacts. AI self-review records are separate from independent approval. The owner may
+delegate independent review to an AI other than the author; the approval must name it as an AI,
+and labels that reviewer changes stay draft.
 Replay may regrade unchanged candidates and delivered passages, verifying identities
 and counts; it must not retune against the already-inspected held-out set or silently
 carry answer-review approval across changed reference requirements.

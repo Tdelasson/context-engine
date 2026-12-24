@@ -24,7 +24,7 @@ def test_pinned_broader_corpus_and_review_status() -> None:
     dataset = load_technical_dataset()
     summary = dataset_summary(dataset)
     assert summary["source_count"] == 29 and summary["query_count"] == 124
-    assert summary["independently_approved"] == 0
+    assert summary["independently_approved"] == 82
     assert dataset.corpus.dataset_id != "m5-evidence-v1"
     assert any(len(q.requirements) > 1 for q in dataset.queries)
     assert any(len(r.alternatives) > 1 for q in dataset.queries for r in q.requirements)
@@ -145,6 +145,35 @@ def test_ai_review_preserves_original_corpus_and_does_not_claim_independence() -
             ]
             == 0
         )
+
+
+@pytest.mark.parametrize("folder", ["technical-v1", "technical-pdf-v1"])
+def test_independent_ai_review_is_attributed_and_never_approves_its_own_changes(
+    folder: str,
+) -> None:
+    directory = DEFAULT_TECHNICAL_DATASET.parent.parent / folder
+    before = json.loads((directory / "dataset-v2.json").read_text(encoding="utf-8"))
+    after = json.loads((directory / "dataset-v3.json").read_text(encoding="utf-8"))
+    load_technical_dataset(directory / "dataset-v3.json")
+    assert before["sources"] == after["sources"]
+    for old, new in zip(before["queries"], after["queries"], strict=True):
+        assert all(old[k] == new[k] for k in ("query_id", "text", "group", "split", "category"))
+        assert [r["reference_fact"] for r in old["requirements"]] == [
+            r["reference_fact"] for r in new["requirements"]
+        ]
+        changed = old["requirements"] != new["requirements"]
+        assert new["review"]["status"] == ("draft" if changed else "approved")
+        assert "AI" in new["independent_ai_review"]["reviewer"]
+
+
+def test_no_label_points_at_blank_text() -> None:
+    dataset = load_technical_dataset()
+    texts = {s.provenance.source_id: s.text for s in dataset.corpus.processed_sources}
+    for query in dataset.queries:
+        for fact in query.requirements:
+            for item in fact.alternatives:
+                for s in item.spans:
+                    assert texts[s.source_id][s.start_offset : s.end_offset].strip()
 
 
 def test_named_api_evidence_needs_identity_and_actual_behaviour() -> None:
