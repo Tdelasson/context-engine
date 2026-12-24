@@ -357,3 +357,20 @@ def test_evidence_replay_ignores_calculator_results(cli: Cli, tmp_path: Path) ->
         replay(cli.output, DEFAULT_TECHNICAL_DATASET)["queries"][0]["stages"]["selected"]["recall"]
         == 0
     )
+
+
+def test_replay_keeps_rows_without_model_requests_and_refreshes_answerability(cli: Cli) -> None:
+    from benchmarks.evaluation_artifacts import write_artifact
+    from benchmarks.replay_answer_evidence import replay
+    from benchmarks.technical_dataset import DEFAULT_TECHNICAL_DATASET
+
+    output = cli.run()
+    row = output["queries"][0]
+    row.update(interactions=[], outcome="failed", expected_answerable=False)
+    write_artifact(cli.output, output)
+    replayed = replay(cli.output, DEFAULT_TECHNICAL_DATASET)["queries"][0]
+    assert replayed["outcome"] == "failed" and replayed["expected_answerable"]
+    row["query"] = "Another question?"
+    write_artifact(cli.output, output)
+    with pytest.raises(ValueError, match="Changed question"):
+        replay(cli.output, DEFAULT_TECHNICAL_DATASET)

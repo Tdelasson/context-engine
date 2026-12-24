@@ -23,6 +23,7 @@ from benchmarks.technical_dataset import (
     grouped_interval,
     load_technical_dataset,
     measure_evidence,
+    require_same_corpus,
 )
 from context_engine.retrieval import Document, SearchResult
 
@@ -49,6 +50,7 @@ def regrade(
     artifact: dict[str, Any], dataset: TechnicalDataset, *, ignore_declarations: bool = False
 ) -> dict[str, Any]:
     """Held-out complete-fact recall per path, at each path's frozen development choice."""
+    require_same_corpus(artifact["dataset"], dataset)
     texts = {s.provenance.source_id: s.text for s in dataset.corpus.processed_sources}
     revisions = {
         s.provenance.source_id: s.provenance.content_sha256

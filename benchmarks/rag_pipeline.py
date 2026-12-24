@@ -72,6 +72,7 @@ def indexed_pipeline(
             raise RuntimeError(f"Corpus ingestion failed: {failed}")
         dense = EmbeddingVectorStoreRetriever(embedding_provider=provider, vector_store=store)
         paths: dict[str, Any] = {"dense": dense}
+        reranking_configuration_id = None
         if qdrant_url:
             from context_engine.retrieval.hybrid import (
                 HybridRetriever,
@@ -99,13 +100,13 @@ def indexed_pipeline(
                     RerankingRetrieverConfig,
                 )
 
+                reranker = LocalCrossEncoderReranker(
+                    LocalCrossEncoderConfig(model_reference=reranking_reference)
+                )
+                reranking_configuration_id = reranker.configuration_id
                 paths["reranked"] = RerankingRetriever(
                     hybrid,
-                    LocalCrossEncoderReranker(
-                        LocalCrossEncoderConfig(
-                            model_reference=reranking_reference,
-                        )
-                    ),
+                    reranker,
                     config=RerankingRetrieverConfig(20, 20),
                 )
         elif reranking_reference:
@@ -122,6 +123,7 @@ def indexed_pipeline(
                 "backend": "qdrant-bm25-dense" if qdrant_url else "in-memory-cosine",
                 "qdrant_server": store._client.info().version if qdrant_url else None,
                 "reranking_reference": reranking_reference,
+                "reranking_configuration_id": reranking_configuration_id,
             },
         )
     finally:

@@ -14,6 +14,7 @@ from benchmarks.technical_dataset import (
     grouped_interval,
     load_technical_dataset,
     measure_evidence,
+    require_same_corpus,
 )
 from context_engine.retrieval import SearchResult
 from context_engine.retrieval.evidence_evaluation import EvidenceItem, EvidenceSpan
@@ -230,13 +231,16 @@ def test_review_fixes_missing_contracts_and_wrong_pdf_error() -> None:
     assert "unsupported operand type(s) for **" not in excerpts(count)
 
 
-def test_review_packet_shows_canonical_text_and_pending_human_review() -> None:
+def test_review_packet_shows_canonical_text_and_the_stored_decision() -> None:
     from benchmarks.review_rag_dataset import review_packet
 
     packet = review_packet()
     assert "Labelled source text:" in packet
     assert "Surrounding canonical source context:" in packet
-    assert "Independent human approval remains pending" in packet
+    assert packet.count("resolution: **approved** by Claude Opus 5.6 (AI") == 82
+    assert packet.count("resolution: **pending**") == 42
+    v2 = review_packet(DEFAULT_TECHNICAL_DATASET.with_name("dataset-v2.json"))
+    assert "**approved** by" not in v2
     assert "Which json function returns a JSON string rather than writing to a stream?" in packet
 
 
@@ -266,3 +270,35 @@ def test_answer_evidence_replay_preserves_actual_observations(tmp_path: Path) ->
     write_artifact(corrupt, original)
     with pytest.raises(ValueError, match="Changed question"):
         replay(corrupt, DEFAULT_TECHNICAL_DATASET)
+
+
+def test_replay_rejects_another_corpus_but_accepts_label_revisions() -> None:
+    dataset = load_technical_dataset()
+    earlier = load_technical_dataset(DEFAULT_TECHNICAL_DATASET.with_name("dataset-v2.json"))
+    require_same_corpus(dataset_summary(earlier), dataset)
+    fewer = replace(
+        dataset,
+        corpus=replace(dataset.corpus, processed_sources=dataset.corpus.processed_sources[1:]),
+    )
+    with pytest.raises(ValueError, match="corpus differs"):
+        require_same_corpus(dataset_summary(dataset), fewer)
+    with pytest.raises(ValueError, match="corpus differs"):
+        require_same_corpus({"source_count": 28}, dataset)
+
+
+def test_failed_write_keeps_the_previous_checkpoint(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from benchmarks import evaluation_artifacts
+
+    path = tmp_path / "answers.json"
+    evaluation_artifacts.write_artifact(path, {"answers": 1})
+
+    def disk_full(descriptor: int) -> None:
+        raise OSError("No space left on device")
+
+    monkeypatch.setattr("os.fsync", disk_full)
+    with pytest.raises(OSError, match="No space"):
+        evaluation_artifacts.write_artifact(path, {"answers": 2})
+    assert evaluation_artifacts.read_artifact(path) == {"answers": 1}
+    assert list(tmp_path.iterdir()) == [path]

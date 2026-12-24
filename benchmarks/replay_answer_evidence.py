@@ -7,14 +7,29 @@ from pathlib import Path
 from typing import Any
 
 from benchmarks.evaluation_artifacts import read_artifact, write_artifact
-from benchmarks.technical_dataset import dataset_summary, load_technical_dataset, measure_evidence
+from benchmarks.technical_dataset import (
+    dataset_summary,
+    load_technical_dataset,
+    measure_evidence,
+    require_same_corpus,
+)
 from context_engine.retrieval import Document, SearchResult
+
+
+def saved_question(row: dict[str, Any]) -> str | None:
+    """Rows that failed before any model request only have the recorded query text."""
+    if "query" in row:
+        return str(row["query"])
+    messages = row["interactions"][0]["request"]["messages"] if row["interactions"] else []
+    users = [m["content"] for m in messages if m["role"] == "user"]
+    return str(users[-1]) if users else None
 
 
 def replay(artifact: Path, dataset_path: Path) -> dict[str, Any]:
     output = read_artifact(artifact)
     previous_dataset = deepcopy(output["dataset"])
     dataset = load_technical_dataset(dataset_path)
+    require_same_corpus(previous_dataset, dataset)
     queries = {q.query_id: q for q in dataset.queries}
     revisions = {
         s.provenance.source_id: s.provenance.content_sha256
@@ -22,9 +37,7 @@ def replay(artifact: Path, dataset_path: Path) -> dict[str, Any]:
     }
     for row in output["queries"]:
         query = queries[row["query_id"]]
-        messages = row["interactions"][0]["request"]["messages"]
-        users = [m["content"] for m in messages if m["role"] == "user"]
-        if not users or users[-1] != query.text:
+        if saved_question(row) != query.text:
             raise ValueError("Changed question requires new execution, not evidence replay.")
         if row["split"] != query.split or row["group"] != query.group:
             raise ValueError("Replay must preserve original split and grouping.")
@@ -56,6 +69,7 @@ def replay(artifact: Path, dataset_path: Path) -> dict[str, Any]:
             "retrieved": measure_evidence(candidates, query),
             "selected": measure_evidence(selected, query),
         }
+        row["expected_answerable"] = query.answerable
         row["reference_facts"] = {r.requirement_id: r.reference_fact for r in query.requirements}
         # Previous answer judgments cannot silently certify changed reference requirements.
         row["previous_label_review"] = deepcopy(row["review"])

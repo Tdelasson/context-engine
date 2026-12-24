@@ -41,7 +41,7 @@ or capacity comparison. Each path freezes its own candidates once per query.
 For selection, predeclared raw Qwen JSON budgets are 2048/4096, thresholds disabled
 or 0.8, five whole results, 2000 characters per result, and ranking diagnostics
 included or omitted. Omission keeps all source/citation metadata, content and native
-scores; runtime selected-stage diagnostics remain in UI/traces. It is not a claim
+scores; selected-stage diagnostics remain in runtime diagnostics. It is not a claim
 that remaining provenance is a minimal possible envelope. Choose on development by
 recall, all-required rate, mean tokens, then smaller budget/disabled-overlap/omitted
 ranking diagnostics to break ties. Held-out evaluates the frozen choice and paired

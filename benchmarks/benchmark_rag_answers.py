@@ -296,6 +296,7 @@ def run_query(
     citations = citation_identifiers(answer)
     row = {
         "query_id": query.query_id,
+        "query": query.text,
         "split": query.split,
         "group": query.group,
         "category": query.category,

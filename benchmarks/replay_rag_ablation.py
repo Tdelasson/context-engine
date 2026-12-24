@@ -6,7 +6,11 @@ from typing import Any
 
 from benchmarks.benchmark_rag_ablation import ablate, aggregate, paired_comparisons
 from benchmarks.evaluation_artifacts import read_artifact, write_artifact
-from benchmarks.technical_dataset import dataset_summary, load_evaluation_dataset
+from benchmarks.technical_dataset import (
+    dataset_summary,
+    load_evaluation_dataset,
+    require_same_corpus,
+)
 from context_engine.models.evidence_counting import QwenEvidenceTokenCounter
 from context_engine.retrieval import Document, SearchResult
 from context_engine.retrieval.diagnostics import RetrievalStageDiagnostic
@@ -15,6 +19,7 @@ from context_engine.retrieval.diagnostics import RetrievalStageDiagnostic
 def replay(source: Path, dataset_path: Path, tokenizer_directory: str) -> dict[str, Any]:
     output = read_artifact(source)
     dataset = load_evaluation_dataset(dataset_path)
+    require_same_corpus(output["dataset"], dataset)
     queries = {q.query_id: q for q in dataset.queries}
     counter = QwenEvidenceTokenCounter(tokenizer_directory)
     if counter.configuration_id != output["counter_id"]:

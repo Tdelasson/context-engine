@@ -7,7 +7,8 @@ import random
 import re
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from hashlib import sha256
 from pathlib import Path
 from statistics import mean
 from typing import Any
@@ -178,10 +179,38 @@ def grouped_interval(
     }
 
 
+def corpus_identity(dataset: TechnicalDataset) -> str:
+    """Hash every source revision and the processing settings, but no labels."""
+    corpus = dataset.corpus
+    content = {
+        "processing": "processing-v1",
+        "limits": asdict(corpus.processing_limits),
+        "sources": sorted(
+            (
+                s.provenance.source_id,
+                s.provenance.content_sha256,
+                sha256(s.text.encode()).hexdigest(),
+            )
+            for s in corpus.processed_sources
+        ),
+    }
+    return sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
+
+
+def require_same_corpus(saved: Mapping[str, Any], dataset: TechnicalDataset) -> None:
+    """Allow label revisions, but not results that were produced from other sources."""
+    current = dataset_summary(dataset)
+    # Artifacts recorded before the identity existed can only be compared by source count.
+    key = "corpus_sha256" if "corpus_sha256" in saved else "source_count"
+    if saved[key] != current[key]:
+        raise ValueError("The label corpus differs from the one that produced these results.")
+
+
 def dataset_summary(dataset: TechnicalDataset) -> Mapping[str, object]:
     return {
         "dataset_id": dataset.corpus.dataset_id,
         "sha256": dataset.corpus.sha256,
+        "corpus_sha256": corpus_identity(dataset),
         "source_count": len(dataset.corpus.sources),
         "query_count": len(dataset.queries),
         "annotation_status": dataset.annotation_status,

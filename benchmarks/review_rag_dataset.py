@@ -54,7 +54,7 @@ def review_packet(path: Path = DEFAULT_TECHNICAL_DATASET) -> str:
             lines.extend(
                 [
                     f"AI self-review: **{ai_review['decision']}**, {ai_review['date']}. "
-                    "Independent human approval remains pending.",
+                    "This is not independent approval.",
                     "",
                     *[f"- {note}" for note in ai_review["notes"]],
                     "",
@@ -95,7 +95,13 @@ def review_packet(path: Path = DEFAULT_TECHNICAL_DATASET) -> str:
                         + [("> " + line).rstrip() for line in context.splitlines()]
                         + [""]
                     )
-        lines.extend(["Review decision / disagreements / resolution: **pending**", ""])
+        review = raw_queries[query.query_id]["review"]
+        decision = (
+            f"**approved** by {review['reviewer']}"
+            if review["status"] == "approved"
+            else "**pending**"
+        )
+        lines.extend([f"Review decision / disagreements / resolution: {decision}", ""])
     return "\n".join(lines)
 
 

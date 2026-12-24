@@ -493,6 +493,7 @@ fixtures remain unchanged. See
 [the staged evaluation report](../experiments/english-technical-rag-evaluation.md).
 SearchDocumentsToolConfig.include_ranking_diagnostics can explicitly omit ranking
 stage details from model-visible evidence while preserving content, scores and all
-canonical source metadata; selected ranking details remain in UI/tracing reports.
+canonical source metadata; selected ranking details remain in the tool's runtime
+diagnostics, but the inspector does not show them when they are omitted.
 Default rendering remains available. This changes evidence serialization, not ranking
 or the raw JSON versus complete provider-context accounting boundary.
