@@ -6,6 +6,7 @@ from context_engine.agent import (
     ModelDecisionKind,
     interpret_model_response,
 )
+from context_engine.agent.decision import CUT_OFF_FEEDBACK
 from context_engine.models import ModelFinishReason, ModelResponse, ModelToolCall
 
 
@@ -29,7 +30,9 @@ def test_interpret_model_response_length_maps_to_retry_decision() -> None:
         finish_reason=ModelFinishReason.LENGTH,
     )
 
-    assert interpret_model_response(response) == ModelDecision(kind=ModelDecisionKind.RETRY)
+    assert interpret_model_response(response) == ModelDecision(
+        kind=ModelDecisionKind.RETRY, retry_feedback=CUT_OFF_FEEDBACK
+    )
 
 
 def test_interpret_model_response_other_maps_to_fail_decision() -> None:

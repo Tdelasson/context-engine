@@ -52,6 +52,15 @@ describe('deriveRetrieval', () => {
     expect(view?.selection?.candidates.map((item) => item.reason)).toEqual(['selected', 'excluded_overlap'])
   })
 
+  it('reads the score and source from the trace when the model output leaves them out', () => {
+    const slim = { ...SEARCH_OUTPUT_FULL, results: [{ document_id: 'a#1', content: 'text', content_truncated: false, source_name: 'a.md' }] }
+    const passages = { 'a#1': { score: 0.5, metadata: { source_name: 'a.md', source_kind: 'uploaded' } } }
+
+    const view = deriveRetrieval(runWithOutput(slim, { passages }), null)
+
+    expect(view?.evidence).toMatchObject([{ documentId: 'a#1', score: 0.5, content: 'text', metadata: { source_kind: 'uploaded' } }])
+  })
+
   it('reads the selection report from the trace of the matching search call', () => {
     const run = runWithOutput(SEARCH_OUTPUT_FULL, { ranking: RANKING_DIAGNOSTICS, selection: SELECTION_DIAGNOSTICS })
     const otherCall = { ...run.traces[0]!, invocation_id: 'call-0', diagnostics: { selection: { status: 'over_budget', token_count: 9 } } }

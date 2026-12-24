@@ -79,6 +79,12 @@ class ModelResponse:
     finish_reason: ModelFinishReason
     tool_call: ModelToolCall | None = None
     usage: ModelUsage | None = None
+    # Calls the model asked for after ``tool_call`` in the same reply, in order.
+    further_tool_calls: tuple[ModelToolCall, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.further_tool_calls and self.tool_call is None:
+            raise ValueError("further_tool_calls require a first tool_call.")
 
 
 @runtime_checkable

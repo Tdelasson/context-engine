@@ -279,3 +279,32 @@ def test_non_json_safe_search_result_becomes_structured_runtime_error(
     assert tool_result.error is not None
     assert tool_result.error.error_type == SearchDocumentsToolOutputError.__name__
     assert runtime.execution_traces[0].status is ToolResultStatus.ERROR
+
+
+def test_the_model_can_get_only_the_passage_and_its_origin() -> None:
+    metadata: dict[str, object] = {
+        "source_name": "guide.md",
+        "heading_context": "",
+        "page_numbers": [3],
+        "content_sha256": "f" * 64,
+    }
+    tool = SearchDocumentsTool(
+        _RecordingRetriever((_result("doc", "text", 0.9, metadata=metadata),)),
+        config=SearchDocumentsToolConfig(include_source_metadata=False),
+    )
+    runtime = _runtime_for(tool)
+    result = runtime.execute(
+        ToolInvocation.from_mapping(tool_name="search_documents", arguments={"query": "q"})
+    )
+
+    assert result.output_as_mapping()["results"] == [
+        {
+            "document_id": "doc",
+            "content": "text",
+            "content_truncated": False,
+            "source_name": "guide.md",
+            "page_numbers": [3],
+        }
+    ]
+    diagnostics = runtime.execution_traces[0].diagnostics_as_mapping()
+    assert diagnostics == {"passages": {"doc": {"score": 0.9, "metadata": metadata}}}

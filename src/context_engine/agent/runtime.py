@@ -42,6 +42,9 @@ from context_engine.tools import (
     ToolResultStatus,
 )
 
+# Bounds the work one reply can start; the iteration limit bounds the number of replies.
+MAX_TOOL_CALLS_PER_REPLY = 4
+
 
 @runtime_checkable
 class AgentToolRuntime(Protocol):
@@ -355,22 +358,8 @@ class AgentRuntime:
                     )
 
                 if decision.kind is ModelDecisionKind.TOOL_CALL:
-                    tool_call = self._build_tool_call_from_decision(decision)
-                    conversation_history.append(
-                        ModelMessage(
-                            role=ModelRole.ASSISTANT,
-                            tool_call=tool_call,
-                        )
-                    )
-                    self._emit(
-                        ToolProposed(
-                            tool_name=tool_call.tool_name,
-                            arguments=decision.tool_arguments or (),
-                            invocation_id=decision.tool_call_id,
-                        )
-                    )
                     try:
-                        tool_result = self._execute_tool_call(decision)
+                        self._run_tool_calls(decision, conversation_history)
                     except AgentRuntimeModelInteractionError as exc:
                         self._transition_to_failed_from_tool_call()
                         return AgentRuntimeExecutionResult(
@@ -379,19 +368,13 @@ class AgentRuntime:
                             error_message=str(exc),
                             model_iterations=model_iterations,
                         )
-                    self._tool_results.append(tool_result)
-                    conversation_history.append(
-                        ModelMessage(
-                            role=ModelRole.TOOL,
-                            tool_result=self._build_model_tool_result_message(
-                                tool_result=tool_result,
-                                tool_call=tool_call,
-                            ),
-                        )
-                    )
                     self.transition_to(AgentExecutionStatus.THINK)
                     continue
 
+                if decision.retry_feedback is not None:
+                    conversation_history.append(
+                        ModelMessage(role=ModelRole.USER, content=decision.retry_feedback)
+                    )
                 continue
 
             if self._state.status is AgentExecutionStatus.RESPOND:
@@ -519,7 +502,10 @@ class AgentRuntime:
             properties: dict[str, object] = {}
             required: list[str] = []
             for field in tool.input_schema.fields:
-                properties[field.name] = {"type": self._json_schema_type_name(field.value_type)}
+                declared = {"type": self._json_schema_type_name(field.value_type)}
+                if field.description is not None:
+                    declared["description"] = field.description
+                properties[field.name] = declared
                 required.append(field.name)
             tool_definitions.append(
                 ModelToolDefinition(
@@ -551,23 +537,67 @@ class AgentRuntime:
             return "object"
         return "string"
 
-    def _execute_tool_call(self, decision: ModelDecision) -> ToolResult:
-        if self._tool_runtime is None:
+    def _run_tool_calls(self, decision: ModelDecision, history: list[ModelMessage]) -> None:
+        """Run a reply's tool calls one at a time, in order.
+
+        Each call passes validation, policy and approval by itself. The history shows them as
+        consecutive calls, so gateways need no message that holds several.
+        """
+        calls = self._tool_calls_from_decision(decision)
+        if len(calls) > MAX_TOOL_CALLS_PER_REPLY:
             raise AgentRuntimeModelInteractionError(
-                "Tool runtime is required to execute TOOL_CALL decisions."
+                f"The model asked for {len(calls)} tool calls in one reply; at most "
+                f"{MAX_TOOL_CALLS_PER_REPLY} are allowed. None were run."
             )
+        for proposed in calls:
+            tool_call = ModelToolCall(
+                tool_name=proposed.tool_name,
+                arguments=proposed.arguments,
+                tool_call_id=proposed.tool_call_id or f"call-{len(self._tool_results) + 1}",
+            )
+            history.append(ModelMessage(role=ModelRole.ASSISTANT, tool_call=tool_call))
+            self._emit(
+                ToolProposed(
+                    tool_name=proposed.tool_name,
+                    arguments=proposed.arguments,
+                    invocation_id=proposed.tool_call_id,
+                )
+            )
+            tool_result = self._execute_tool_call(proposed)
+            self._tool_results.append(tool_result)
+            history.append(
+                ModelMessage(
+                    role=ModelRole.TOOL,
+                    tool_result=self._build_model_tool_result_message(
+                        tool_result=tool_result, tool_call=tool_call
+                    ),
+                )
+            )
+
+    def _tool_calls_from_decision(self, decision: ModelDecision) -> tuple[ModelToolCall, ...]:
         if decision.tool_name is None:
             raise AgentRuntimeModelInteractionError(
                 "TOOL_CALL decision is missing required tool_name."
             )
-
-        invocation = ToolInvocation(
+        first = ModelToolCall(
             tool_name=decision.tool_name,
-            arguments=decision.tool_arguments or tuple(),
-            invocation_id=decision.tool_call_id,
+            arguments=decision.tool_arguments or (),
+            tool_call_id=decision.tool_call_id,
         )
+        return (first, *decision.further_tool_calls)
 
-        return self._tool_runtime.execute(invocation)
+    def _execute_tool_call(self, tool_call: ModelToolCall) -> ToolResult:
+        if self._tool_runtime is None:
+            raise AgentRuntimeModelInteractionError(
+                "Tool runtime is required to execute TOOL_CALL decisions."
+            )
+        return self._tool_runtime.execute(
+            ToolInvocation(
+                tool_name=tool_call.tool_name,
+                arguments=tool_call.arguments,
+                invocation_id=tool_call.tool_call_id,
+            )
+        )
 
     def _build_initial_conversation_history(
         self,
@@ -580,17 +610,6 @@ class AgentRuntime:
             history.append(ModelMessage(role=ModelRole.SYSTEM, content=system_prompt))
         history.append(ModelMessage(role=ModelRole.USER, content=user_prompt))
         return history
-
-    def _build_tool_call_from_decision(self, decision: ModelDecision) -> ModelToolCall:
-        if decision.tool_name is None:
-            raise AgentRuntimeModelInteractionError(
-                "TOOL_CALL decision is missing required tool_name."
-            )
-        return ModelToolCall.from_mapping(
-            tool_name=decision.tool_name,
-            arguments=decision.tool_arguments_as_mapping(),
-            tool_call_id=decision.tool_call_id or f"call-{len(self._tool_results) + 1}",
-        )
 
     def _build_model_tool_result_message(
         self,

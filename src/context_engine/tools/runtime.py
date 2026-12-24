@@ -41,6 +41,7 @@ class ToolInputField:
 
     name: str
     value_type: type[object]
+    description: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

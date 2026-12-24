@@ -227,7 +227,12 @@ next model request
 The tool accepts one required query string. Result count and content-length limits are
 runtime configuration rather than model-controlled arguments. Results preserve
 Retriever ordering and contain provider-independent document IDs, scores, bounded
-content, and supported JSON-safe metadata.
+content, and supported JSON-safe metadata. The app keeps scores and full metadata on the trace
+instead (ADR-021).
+
+One model reply can ask for up to four tool calls. The Agent Runtime runs them one at a time, in
+order, and each passes validation, policy and approval by itself. If a reply asks for more, the
+run fails and none of them run.
 
 The tool does not access Qdrant or an embedding provider directly. Retrieval and
 serialization failures remain inside the existing structured Tool Runtime error path.
@@ -322,7 +327,9 @@ A tool's output has two parts (ADR-017):
 
 search_documents records its selection report as `diagnostics["selection"]` and each returned
 passage's ranking stages, by document ID, as `diagnostics["ranking"]`. The app leaves the
-ranking stages out of model output (ADR-019). All other evidence fields are model output. `render_tool_output` is the one
+ranking stages out of model output (ADR-019). It also leaves out scores and full metadata, and
+records them as `diagnostics["passages"]` (ADR-021). The model gets each passage's ID, text,
+source name, headings and page numbers. `render_tool_output` is the one
 JSON rendering of tool output: selection counts tokens on it, and the Ollama gateway renders
 its tool-message envelope with it, so the counted output text is byte-identical to what is
 sent. The surrounding provider tool wrapper and chat template are outside the evidence
