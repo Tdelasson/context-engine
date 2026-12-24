@@ -69,17 +69,20 @@ function parseStage(raw: unknown): StageScore | null {
   }
 }
 
-function parseEvidence(raw: unknown, ranking: JsonRecord): EvidenceItem | null {
+function parseEvidence(raw: unknown, ranking: JsonRecord, passages: JsonRecord): EvidenceItem | null {
   if (!isRecord(raw)) return null
   const documentId = asString(raw.document_id)
-  const score = asNumber(raw.score)
-  if (documentId === null || score === null) return null
+  if (documentId === null) return null
+  // The app keeps the score and full metadata off the model output and on the trace.
+  const passage = isRecord(passages[documentId]) ? passages[documentId] : raw
+  const score = asNumber(passage.score)
+  if (score === null) return null
   return {
     documentId,
     score,
     content: asString(raw.content) ?? '',
     truncated: asBoolean(raw.content_truncated) ?? false,
-    metadata: isRecord(raw.metadata) ? raw.metadata : {},
+    metadata: isRecord(passage.metadata) ? passage.metadata : {},
     stages: asList(ranking[documentId])
       .map(parseStage)
       .filter((stage): stage is StageScore => stage !== null),
@@ -158,8 +161,9 @@ export function deriveRetrieval(
       item.invocation_id === result?.invocation_id,
   )
   const ranking = isRecord(trace?.diagnostics?.ranking) ? trace.diagnostics.ranking : {}
+  const passages = isRecord(trace?.diagnostics?.passages) ? trace.diagnostics.passages : {}
   const evidence = asList(output.results)
-    .map((item) => parseEvidence(item, ranking))
+    .map((item) => parseEvidence(item, ranking, passages))
     .filter((item): item is EvidenceItem => item !== null)
   const selection = parseSelection(trace?.diagnostics?.selection)
   const strategies = new Set(evidence.flatMap((item) => item.stages.map((stage) => stage.strategy)))

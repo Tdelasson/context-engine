@@ -11,13 +11,17 @@ from context_engine.tools.calculator.parser import CalculatorParser
 
 class Calculator(Tool):
     name = "calculator"
-    description = "Evaluate a mathematical expression."
+    description = (
+        "Compute arithmetic on numbers, for example (144 / 12) + 7. "
+        "Cannot answer questions about functions, code or documents."
+    )
 
     input_schema = ToolInputSchema(
         fields=(
             ToolInputField(
                 name="expression",
                 value_type=str,
+                description="Numbers with + - * / and parentheses only.",
             ),
         )
     )

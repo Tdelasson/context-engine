@@ -40,7 +40,8 @@ In a run, `tool_results[].output` is the model output: exactly what the model sa
 `traces[].diagnostics` holds runtime-only tool diagnostics, which were never sent to the model,
 or `null`. `search_documents` records its evidence-selection report there as
 `diagnostics.selection` (ADR-017), and ranking stages per returned passage under
-`diagnostics.ranking` (ADR-019). Ranking stages are no longer in `tool_results[].output`.
+`diagnostics.ranking` (ADR-019). Each passage's score and full metadata are under
+`diagnostics.passages`, by document ID (ADR-021). None of these are in `tool_results[].output`.
 
 ## Event stream
 

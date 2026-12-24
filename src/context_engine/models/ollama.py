@@ -168,9 +168,9 @@ class OllamaModelGateway(ModelGateway):
         if not isinstance(message_payload, dict):
             raise ModelGatewayExecutionError("Ollama response did not include a message object.")
 
-        tool_call = self._translate_tool_call(message_payload)
+        tool_calls = self._translate_tool_calls(message_payload)
         output_text = message_payload.get("content")
-        if output_text is None and tool_call is not None:
+        if output_text is None and tool_calls:
             output_text = ""
         if not isinstance(output_text, str):
             raise ModelGatewayExecutionError("Ollama response message content must be a string.")
@@ -180,8 +180,9 @@ class OllamaModelGateway(ModelGateway):
             model_id=requested_model_id,
             output_text=output_text,
             finish_reason=self._translate_finish_reason(payload.get("done_reason")),
-            tool_call=tool_call,
+            tool_call=tool_calls[0] if tool_calls else None,
             usage=usage,
+            further_tool_calls=tool_calls[1:],
         )
 
     def _translate_tools(self, tools: tuple[ModelToolDefinition, ...]) -> list[dict[str, object]]:
@@ -199,18 +200,19 @@ class OllamaModelGateway(ModelGateway):
             )
         return translated
 
-    def _translate_tool_call(self, message_payload: dict[str, Any]) -> ModelToolCall | None:
+    def _translate_tool_calls(self, message_payload: dict[str, Any]) -> tuple[ModelToolCall, ...]:
         tool_calls_payload = message_payload.get("tool_calls")
         if tool_calls_payload is None:
-            return None
+            return ()
         if not isinstance(tool_calls_payload, list):
             raise ModelGatewayExecutionError("Ollama response tool_calls must be a list.")
-        if len(tool_calls_payload) != 1:
+        if not tool_calls_payload:
             raise ModelGatewayExecutionError(
-                "Ollama response must contain exactly one tool call when tool_calls is present."
+                "Ollama response must contain a tool call when tool_calls is present."
             )
+        return tuple(self._translate_tool_call(entry) for entry in tool_calls_payload)
 
-        tool_call_payload = tool_calls_payload[0]
+    def _translate_tool_call(self, tool_call_payload: object) -> ModelToolCall:
         if not isinstance(tool_call_payload, dict):
             raise ModelGatewayExecutionError("Ollama tool call entry must be an object.")
 

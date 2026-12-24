@@ -758,7 +758,8 @@ Tool calling remains runtime-owned and deterministic:
 
 * registered tool metadata (name, description, JSON-schema-like input contract) is exposed to
   the model through provider-independent `ModelRequest.tools`;
-* provider-native tool calls are translated into provider-independent `ModelResponse.tool_call`;
+* provider-native tool calls are translated into provider-independent `ModelResponse.tool_call`,
+  with any later calls from the same reply in `further_tool_calls` (ADR-021);
 * the model can only propose a tool call, while execution remains inside Tool Runtime validation
   and execution boundaries.
 

@@ -27,6 +27,9 @@ from context_engine.tools.runtime import (
 
 JsonValue: TypeAlias = None | bool | int | float | str | list["JsonValue"] | dict[str, "JsonValue"]
 
+# What the model still sees about a passage's origin when full metadata is left out.
+LOCATION_FIELDS = ("source_name", "heading_context", "page_numbers")
+
 
 @dataclass(frozen=True, slots=True)
 class SearchDocumentsToolConfig:
@@ -36,12 +39,17 @@ class SearchDocumentsToolConfig:
     max_content_chars: int = 2_000
     candidate_limit: int = 20
     include_ranking_diagnostics: bool = True
+    # False gives the model only the passage and where it is from. Score and full metadata then
+    # go to the trace.
+    include_source_metadata: bool = True
 
     def __post_init__(self) -> None:
         if type(self.include_ranking_diagnostics) is not bool:
             raise SearchDocumentsToolConfigurationError(
                 "include_ranking_diagnostics must be a bool."
             )
+        if type(self.include_source_metadata) is not bool:
+            raise SearchDocumentsToolConfigurationError("include_source_metadata must be a bool.")
         if type(self.candidate_limit) is not int or not 1 <= self.candidate_limit <= 1000:
             raise SearchDocumentsToolConfigurationError("candidate_limit must be in [1, 1000].")
         if isinstance(self.top_k, bool) or not isinstance(self.top_k, int) or self.top_k <= 0:
@@ -62,8 +70,19 @@ class SearchDocumentsTool:
     """Search documents through an injected provider-independent Retriever."""
 
     name = "search_documents"
-    description = "Search indexed documents for information relevant to a query."
-    input_schema = ToolInputSchema(fields=(ToolInputField(name="query", value_type=str),))
+    description = (
+        "Search the indexed documents. "
+        "Use this for every question about functions, code, facts or documents."
+    )
+    input_schema = ToolInputSchema(
+        fields=(
+            ToolInputField(
+                name="query",
+                value_type=str,
+                description="The user's complete question, copied word for word.",
+            ),
+        )
+    )
 
     def __init__(
         self,
@@ -90,9 +109,7 @@ class SearchDocumentsTool:
                 ),
                 evidence_counter,
                 lambda result: self._serialize_result(result, preserve_content=True),
-                serializer_identity=None
-                if self._config.include_ranking_diagnostics
-                else "search-documents-without-ranking-diagnostics-v1",
+                serializer_identity=_serializer_identity(self._config),
             )
             if selection_config is not None and evidence_counter is not None
             else None
@@ -124,7 +141,7 @@ class SearchDocumentsTool:
             return ToolOutput(
                 model=selection.output,
                 diagnostics={
-                    **_ranking_diagnostics(selection.selected),
+                    **self._trace_diagnostics(selection.selected),
                     "selection": {
                         "status": selection.status,
                         "token_count": selection.token_count,
@@ -134,6 +151,7 @@ class SearchDocumentsTool:
                         "counting_method": self._selector.counter.method,
                         "answering_model": self._selector.counter.model_id,
                         "include_ranking_diagnostics": (self._config.include_ranking_diagnostics),
+                        "include_source_metadata": self._config.include_source_metadata,
                         "candidates": [asdict(item) for item in selection.diagnostics],
                     },
                 },
@@ -146,8 +164,23 @@ class SearchDocumentsTool:
             "result_count": len(results),
             "results": results,
         }
-        ranking = _ranking_diagnostics(bounded_results)
-        return ToolOutput(model=output, diagnostics=ranking) if ranking else output
+        diagnostics = self._trace_diagnostics(bounded_results)
+        return ToolOutput(model=output, diagnostics=diagnostics) if diagnostics else output
+
+    def _trace_diagnostics(self, results: Sequence[SearchResult]) -> dict[str, object]:
+        """Keep what the model does not get, by document ID, for the trace."""
+        diagnostics = _ranking_diagnostics(results)
+        if results and not self._config.include_source_metadata:
+            diagnostics["passages"] = {
+                result.document.document_id: {
+                    "score": float(result.score),
+                    "metadata": _normalize_json_mapping(
+                        result.document.metadata_as_mapping(), path="metadata"
+                    ),
+                }
+                for result in results
+            }
+        return diagnostics
 
     def _serialize_result(
         self, result: SearchResult, *, preserve_content: bool = False
@@ -177,17 +210,29 @@ class SearchDocumentsTool:
         )
         serialized: dict[str, object] = {
             "document_id": document_id,
-            "score": score,
             "content": bounded_content,
             "content_truncated": len(content) > len(bounded_content),
-            "metadata": metadata,
         }
+        if self._config.include_source_metadata:
+            serialized |= {"score": score, "metadata": metadata}
+        else:
+            serialized |= {key: metadata[key] for key in LOCATION_FIELDS if metadata.get(key)}
         if result.diagnostics and self._config.include_ranking_diagnostics:
             serialized["diagnostics"] = [
                 _normalize_json_mapping(asdict(stage), path="diagnostics")
                 for stage in result.diagnostics
             ]
         return serialized
+
+
+def _serializer_identity(config: SearchDocumentsToolConfig) -> str | None:
+    """Name the rendering that evidence selection counts, so results stay comparable."""
+    omitted = []
+    if not config.include_ranking_diagnostics:
+        omitted.append("ranking-diagnostics")
+    if not config.include_source_metadata:
+        omitted.append("source-metadata")
+    return f"search-documents-without-{'-and-'.join(omitted)}-v1" if omitted else None
 
 
 def _ranking_diagnostics(results: Sequence[SearchResult]) -> dict[str, object]:

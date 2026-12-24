@@ -301,6 +301,19 @@ def test_ollama_gateway_translates_tool_call_response(
     assert response.tool_call.arguments_as_mapping() == {"a": 2, "b": 3}
 
 
+def test_ollama_gateway_keeps_every_tool_call_in_order(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = [{"function": {"name": n, "arguments": {"a": i}}} for i, n in enumerate("xyz")]
+    payload = {"message": {"content": "", "tool_calls": calls}, "done_reason": "stop"}
+    monkeypatch.setattr(OllamaModelGateway, "_execute_chat_request", lambda self, sent: payload)
+    request = ModelRequest("m", messages=(ModelMessage(role=ModelRole.USER, content="q"),))
+
+    response = OllamaModelGateway().generate(request)
+
+    assert response.tool_call is not None
+    names = [call.tool_name for call in (response.tool_call, *response.further_tool_calls)]
+    assert names == ["x", "y", "z"]
+
+
 def test_ollama_gateway_rejects_empty_message_requests() -> None:
     gateway = OllamaModelGateway()
     request = ModelRequest(model_id="llama3.2", messages=())
@@ -376,7 +389,7 @@ def test_ollama_gateway_wraps_connection_and_timeout_failures(
         ),
         (
             json.dumps({"message": {"content": "", "tool_calls": []}}).encode("utf-8"),
-            "exactly one tool call",
+            "must contain a tool call",
         ),
         (
             json.dumps(

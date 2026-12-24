@@ -114,7 +114,12 @@ def test_agent_runtime_can_search_documents_then_respond_with_tool_evidence() ->
     assert first_request.tools[0].name == "search_documents"
     assert first_request.tools[0].input_schema == {
         "type": "object",
-        "properties": {"query": {"type": "string"}},
+        "properties": {
+            "query": {
+                "type": "string",
+                "description": "The user's complete question, copied word for word.",
+            }
+        },
         "required": ["query"],
         "additionalProperties": False,
     }

@@ -194,12 +194,15 @@ def configure_evidence_selection(
 ) -> SearchDocumentsTool:
     """Compose optional selection after retrieval/reranking without altering runtime policy.
 
-    Ranking details stay on the trace: with hybrid reranking they nearly double the tool
-    output, which can push the question out of a small model's context.
+    Ranking details, scores and most metadata stay on the trace. Passage text was only a fifth
+    of the tool output, and the rest can push the question out of a small model's context.
     """
     if not settings.evidence_selection_enabled:
         return SearchDocumentsTool(
-            retriever, config=SearchDocumentsToolConfig(include_ranking_diagnostics=False)
+            retriever,
+            config=SearchDocumentsToolConfig(
+                include_ranking_diagnostics=False, include_source_metadata=False
+            ),
         )
     from context_engine.models.evidence_counting import QwenEvidenceTokenCounter
     from context_engine.retrieval.evidence_selection import EvidenceSelectionConfig
@@ -214,6 +217,7 @@ def configure_evidence_selection(
                 top_k=settings.evidence_max_results,
                 candidate_limit=settings.evidence_candidate_limit,
                 include_ranking_diagnostics=False,
+                include_source_metadata=False,
             ),
             selection_config=EvidenceSelectionConfig(
                 settings.evidence_token_budget,
