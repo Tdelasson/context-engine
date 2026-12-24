@@ -194,6 +194,7 @@ def test_gateway_failure_retains_request_and_failed_denominator() -> None:
     )
     assert row["outcome"] == "failed"
     assert row["interactions"][0]["error"]["message"] == "timeout"
+    assert row["interactions"][0]["seconds"] >= 0
     assert summarize_reviews([row])["splits"]["development"]["failures"] == 1
     assert summarize_reviews([row])["splits"]["development"]["task_success"] is None
 

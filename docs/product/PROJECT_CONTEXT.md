@@ -8,8 +8,9 @@ The first reference application will be Context-Aware DJ.
 
 ## Current milestone
 
-M1–M4 complete. M5 — Modern RAG is in progress: the retrieval pipeline is merged and the
-broader RAG evaluation (#77–#80) remains. Next: M6 — Context Engine.
+M1–M4 complete. M5 — Modern RAG is in progress: the retrieval pipeline is merged, and
+search and answer quality are measured (#77–#79). Load testing (#80) remains. Next: M6 —
+Context Engine.
 
 ## Development workflow
 
@@ -165,4 +166,6 @@ retrieval/selection comparisons and an opt-in actual-runtime answer runner. Auth
 labels and generated answers require independent review; provisional evidence
 results are not certified answer accuracy. See
 [the evaluation report](../experiments/english-technical-rag-evaluation.md).
-Runtime latency, memory and load measurements (#80) remain deferred.
+Answer quality with two local models is in
+[the answer report](../experiments/rag-answer-quality.md). Search latency (#80) is measured; memory and
+load are not.

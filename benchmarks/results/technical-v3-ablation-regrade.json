@@ -1,0 +1,593 @@
+{
+  "dataset_id": "english-technical-v3",
+  "dataset_sha256": "430d27c347ae5ec98d30c3baeed9b8a8256ae2c8be3b6e072064b0b7914ccd24",
+  "artifacts": {
+    "qdrant": "technical-v2-qdrant-128-16.json.gz",
+    "l6-128": "technical-v2-dense-128-16.json.gz",
+    "l6-96": "technical-v2-dense-l6-96-0.json.gz",
+    "l12-96": "technical-v2-dense-l12-96-0.json.gz"
+  },
+  "comparisons": {
+    "chunks: 96/0 to 128/16": {
+      "left_recall": 0.35454545454545455,
+      "right_recall": 0.5,
+      "left_mean_tokens": 3582.6065573770493,
+      "right_mean_tokens": 3793.688524590164,
+      "difference": {
+        "estimate": 0.14545454545454545,
+        "interval_95": [
+          0.01818181818181818,
+          0.2777777777777778
+        ],
+        "queries": 55,
+        "groups": 6,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [
+        "bz2-BZ2Compressor",
+        "collections-Counter",
+        "compound-bz2-BZ2Compressor-sqlite3-register_adapter",
+        "compound-tempfile-mkstemp-fnmatch-fnmatchcase",
+        "decimal-localcontext",
+        "decimal-setcontext",
+        "fnmatch-filter",
+        "fnmatch-translate",
+        "fractions-from_float",
+        "hashlib-hexdigest",
+        "hashlib-new",
+        "pdf-two-page",
+        "sqlite3-complete_statement",
+        "sqlite3-register_adapter"
+      ],
+      "regressed": [
+        "argparse-add_subparsers",
+        "base64-b64encode",
+        "fractions-Fraction",
+        "heapq-heappushpop",
+        "tempfile-NamedTemporaryFile"
+      ]
+    },
+    "embedding: L6 to L12 at 96/0": {
+      "left_recall": 0.35454545454545455,
+      "right_recall": 0.34545454545454546,
+      "left_mean_tokens": 3582.6065573770493,
+      "right_mean_tokens": 3687.1967213114754,
+      "difference": {
+        "estimate": -0.00909090909090909,
+        "interval_95": [
+          -0.11818181818181818,
+          0.07142857142857142
+        ],
+        "queries": 55,
+        "groups": 6,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [
+        "argparse-ArgumentParser",
+        "compound-tempfile-mkstemp-fnmatch-fnmatchcase",
+        "fractions-from_float"
+      ],
+      "regressed": [
+        "base64-b32encode",
+        "base64-b64encode",
+        "collections-defaultdict"
+      ]
+    },
+    "search: dense to lexical": {
+      "left_recall": 0.5,
+      "right_recall": 0.6181818181818182,
+      "left_mean_tokens": 3751.2950819672133,
+      "right_mean_tokens": 3796.7049180327867,
+      "difference": {
+        "estimate": 0.11818181818181818,
+        "interval_95": [
+          -0.00909090909090909,
+          0.24074074074074073
+        ],
+        "queries": 55,
+        "groups": 6,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [
+        "argparse-ArgumentParser",
+        "base64-b64decode",
+        "base64-b64encode",
+        "compound-base64-urlsafe_b64encode-hashlib-hexdigest",
+        "compound-collections-Counter-heapq-heappop",
+        "compound-decimal-localcontext-fractions-limit_denominator",
+        "compound-glob-escape-argparse-parse_known_args",
+        "decimal-Decimal",
+        "fractions-Fraction",
+        "glob-escape",
+        "hashlib-digest",
+        "heapq-heapify",
+        "heapq-heappush"
+      ],
+      "regressed": [
+        "compound-bz2-BZ2Compressor-sqlite3-register_adapter",
+        "fractions-as_integer_ratio",
+        "hashlib-hexdigest",
+        "hashlib-new",
+        "sqlite3-connect"
+      ]
+    },
+    "search: dense to hybrid": {
+      "left_recall": 0.5,
+      "right_recall": 0.6181818181818182,
+      "left_mean_tokens": 3751.2950819672133,
+      "right_mean_tokens": 3829.72131147541,
+      "difference": {
+        "estimate": 0.11818181818181818,
+        "interval_95": [
+          0.017543859649122806,
+          0.24074074074074073
+        ],
+        "queries": 55,
+        "groups": 6,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [
+        "base64-b64decode",
+        "base64-b64encode",
+        "compound-base64-urlsafe_b64encode-hashlib-hexdigest",
+        "compound-collections-Counter-heapq-heappop",
+        "compound-decimal-localcontext-fractions-limit_denominator",
+        "fractions-Fraction",
+        "hashlib-digest",
+        "heapq-heapify",
+        "heapq-heappushpop"
+      ],
+      "regressed": [
+        "compound-bz2-BZ2Compressor-sqlite3-register_adapter",
+        "hashlib-new"
+      ]
+    },
+    "search: lexical to hybrid": {
+      "left_recall": 0.6181818181818182,
+      "right_recall": 0.6181818181818182,
+      "left_mean_tokens": 3796.7049180327867,
+      "right_mean_tokens": 3829.72131147541,
+      "difference": {
+        "estimate": 0.0,
+        "interval_95": [
+          -0.1111111111111111,
+          0.1
+        ],
+        "queries": 55,
+        "groups": 6,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [
+        "compound-base64-urlsafe_b64encode-hashlib-hexdigest",
+        "fractions-as_integer_ratio",
+        "hashlib-hexdigest",
+        "heapq-heappushpop",
+        "sqlite3-connect"
+      ],
+      "regressed": [
+        "argparse-ArgumentParser",
+        "compound-glob-escape-argparse-parse_known_args",
+        "decimal-Decimal",
+        "glob-escape",
+        "heapq-heappush"
+      ]
+    },
+    "search: dense to reranked": {
+      "left_recall": 0.5,
+      "right_recall": 0.7090909090909091,
+      "left_mean_tokens": 3751.2950819672133,
+      "right_mean_tokens": 3829.8852459016393,
+      "difference": {
+        "estimate": 0.20909090909090908,
+        "interval_95": [
+          0.05555555555555555,
+          0.3611111111111111
+        ],
+        "queries": 55,
+        "groups": 6,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [
+        "argparse-ArgumentParser",
+        "argparse-add_subparsers",
+        "base64-b64decode",
+        "base64-b64encode",
+        "compound-base64-urlsafe_b64encode-hashlib-hexdigest",
+        "compound-collections-Counter-heapq-heappop",
+        "compound-decimal-localcontext-fractions-limit_denominator",
+        "compound-glob-escape-argparse-parse_known_args",
+        "decimal-Decimal",
+        "fractions-Fraction",
+        "hashlib-digest",
+        "heapq-heapify",
+        "heapq-heappop",
+        "heapq-heappush",
+        "heapq-heappushpop"
+      ],
+      "regressed": [
+        "compound-bz2-BZ2Compressor-sqlite3-register_adapter",
+        "fractions-as_integer_ratio",
+        "hashlib-new"
+      ]
+    },
+    "search: lexical to reranked": {
+      "left_recall": 0.6181818181818182,
+      "right_recall": 0.7090909090909091,
+      "left_mean_tokens": 3796.7049180327867,
+      "right_mean_tokens": 3829.8852459016393,
+      "difference": {
+        "estimate": 0.09090909090909091,
+        "interval_95": [
+          0.03508771929824561,
+          0.1574074074074074
+        ],
+        "queries": 55,
+        "groups": 6,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [
+        "argparse-add_subparsers",
+        "compound-base64-urlsafe_b64encode-hashlib-hexdigest",
+        "compound-decimal-localcontext-fractions-limit_denominator",
+        "hashlib-hexdigest",
+        "heapq-heappop",
+        "heapq-heappushpop",
+        "sqlite3-connect"
+      ],
+      "regressed": [
+        "glob-escape"
+      ]
+    },
+    "search: hybrid to reranked": {
+      "left_recall": 0.6181818181818182,
+      "right_recall": 0.7090909090909091,
+      "left_mean_tokens": 3829.72131147541,
+      "right_mean_tokens": 3829.8852459016393,
+      "difference": {
+        "estimate": 0.09090909090909091,
+        "interval_95": [
+          0.008928571428571428,
+          0.18518518518518517
+        ],
+        "queries": 55,
+        "groups": 6,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [
+        "argparse-ArgumentParser",
+        "argparse-add_subparsers",
+        "compound-decimal-localcontext-fractions-limit_denominator",
+        "compound-glob-escape-argparse-parse_known_args",
+        "decimal-Decimal",
+        "heapq-heappop",
+        "heapq-heappush"
+      ],
+      "regressed": [
+        "fractions-as_integer_ratio"
+      ]
+    },
+    "ranking details: included to omitted, dense": {
+      "left_recall": 0.5,
+      "right_recall": 0.5,
+      "left_mean_tokens": 3751.2950819672133,
+      "right_mean_tokens": 3751.2950819672133,
+      "difference": {
+        "estimate": 0.0,
+        "interval_95": [
+          0.0,
+          0.0
+        ],
+        "queries": 55,
+        "groups": 6,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [],
+      "regressed": []
+    },
+    "overlap removal: off to 0.8, dense": {
+      "left_recall": 0.5,
+      "right_recall": 0.5,
+      "left_mean_tokens": 3751.2950819672133,
+      "right_mean_tokens": 3751.2950819672133,
+      "difference": {
+        "estimate": 0.0,
+        "interval_95": [
+          0.0,
+          0.0
+        ],
+        "queries": 55,
+        "groups": 6,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [],
+      "regressed": []
+    },
+    "budget: 2048 to 4096 tokens, dense (development)": {
+      "left_recall": 0.17543859649122806,
+      "right_recall": 0.42105263157894735,
+      "left_mean_tokens": 1514.7777777777778,
+      "right_mean_tokens": 3743.2063492063494,
+      "difference": {
+        "estimate": 0.24561403508771928,
+        "interval_95": [
+          0.19047619047619047,
+          0.29411764705882354
+        ],
+        "queries": 57,
+        "groups": 7,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [
+        "bisect-insort_left",
+        "compound-json-dumps-pickle-dumps",
+        "compound-pathlib-Path-shutil-copy2",
+        "gzip-GzipFile",
+        "gzip-compress",
+        "itertools-cycle",
+        "json-JSONEncoder",
+        "pathlib-PureWindowsPath",
+        "pickle-load",
+        "re-search",
+        "shutil-copy",
+        "statistics-mean",
+        "statistics-stdev",
+        "stress-revision",
+        "zlib-crc32"
+      ],
+      "regressed": []
+    },
+    "ranking details: included to omitted, lexical": {
+      "left_recall": 0.5818181818181818,
+      "right_recall": 0.6181818181818182,
+      "left_mean_tokens": 3513.4262295081967,
+      "right_mean_tokens": 3796.7049180327867,
+      "difference": {
+        "estimate": 0.03636363636363636,
+        "interval_95": [
+          0.0,
+          0.07407407407407407
+        ],
+        "queries": 55,
+        "groups": 6,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [
+        "bz2-BZ2Compressor",
+        "decimal-Decimal"
+      ],
+      "regressed": []
+    },
+    "overlap removal: off to 0.8, lexical": {
+      "left_recall": 0.6181818181818182,
+      "right_recall": 0.6181818181818182,
+      "left_mean_tokens": 3796.7049180327867,
+      "right_mean_tokens": 3796.7049180327867,
+      "difference": {
+        "estimate": 0.0,
+        "interval_95": [
+          0.0,
+          0.0
+        ],
+        "queries": 55,
+        "groups": 6,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [],
+      "regressed": []
+    },
+    "budget: 2048 to 4096 tokens, lexical (development)": {
+      "left_recall": 0.32456140350877194,
+      "right_recall": 0.41228070175438597,
+      "left_mean_tokens": 1526.3492063492063,
+      "right_mean_tokens": 3786.3174603174602,
+      "difference": {
+        "estimate": 0.08771929824561403,
+        "interval_95": [
+          0.017543859649122806,
+          0.15873015873015872
+        ],
+        "queries": 57,
+        "groups": 7,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [
+        "itertools-count",
+        "pickle-load",
+        "re-fullmatch",
+        "re-match",
+        "statistics-median"
+      ],
+      "regressed": []
+    },
+    "ranking details: included to omitted, hybrid": {
+      "left_recall": 0.44545454545454544,
+      "right_recall": 0.6181818181818182,
+      "left_mean_tokens": 3193.5409836065573,
+      "right_mean_tokens": 3829.72131147541,
+      "difference": {
+        "estimate": 0.17272727272727273,
+        "interval_95": [
+          0.07272727272727272,
+          0.3
+        ],
+        "queries": 55,
+        "groups": 6,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [
+        "base64-b64encode",
+        "compound-base64-urlsafe_b64encode-hashlib-hexdigest",
+        "compound-decimal-localcontext-fractions-limit_denominator",
+        "fnmatch-translate",
+        "fractions-Fraction",
+        "fractions-as_integer_ratio",
+        "hashlib-digest",
+        "hashlib-hexdigest",
+        "heapq-heapify",
+        "sqlite3-connect"
+      ],
+      "regressed": []
+    },
+    "overlap removal: off to 0.8, hybrid": {
+      "left_recall": 0.6181818181818182,
+      "right_recall": 0.6181818181818182,
+      "left_mean_tokens": 3829.72131147541,
+      "right_mean_tokens": 3829.72131147541,
+      "difference": {
+        "estimate": 0.0,
+        "interval_95": [
+          0.0,
+          0.0
+        ],
+        "queries": 55,
+        "groups": 6,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [],
+      "regressed": []
+    },
+    "budget: 2048 to 4096 tokens, hybrid (development)": {
+      "left_recall": 0.2894736842105263,
+      "right_recall": 0.4473684210526316,
+      "left_mean_tokens": 1542.7301587301588,
+      "right_mean_tokens": 3824.4920634920636,
+      "difference": {
+        "estimate": 0.15789473684210525,
+        "interval_95": [
+          0.08771929824561403,
+          0.21052631578947367
+        ],
+        "queries": 57,
+        "groups": 7,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [
+        "bisect-insort_left",
+        "gzip-GzipFile",
+        "gzip-decompress",
+        "json-JSONEncoder",
+        "lzma-LZMACompressor",
+        "re-fullmatch",
+        "statistics-mean",
+        "statistics-stdev",
+        "zlib-crc32"
+      ],
+      "regressed": []
+    },
+    "ranking details: included to omitted, reranked": {
+      "left_recall": 0.5727272727272728,
+      "right_recall": 0.7090909090909091,
+      "left_mean_tokens": 3725.5409836065573,
+      "right_mean_tokens": 3829.8852459016393,
+      "difference": {
+        "estimate": 0.13636363636363635,
+        "interval_95": [
+          0.07894736842105263,
+          0.18518518518518517
+        ],
+        "queries": 55,
+        "groups": 6,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [
+        "argparse-add_subparsers",
+        "base64-b64decode",
+        "compound-base64-urlsafe_b64encode-hashlib-hexdigest",
+        "compound-collections-Counter-heapq-heappop",
+        "compound-decimal-localcontext-fractions-limit_denominator",
+        "decimal-setcontext",
+        "glob-iglob",
+        "heapq-heappop",
+        "pdf-two-page"
+      ],
+      "regressed": []
+    },
+    "overlap removal: off to 0.8, reranked": {
+      "left_recall": 0.7090909090909091,
+      "right_recall": 0.7090909090909091,
+      "left_mean_tokens": 3829.8852459016393,
+      "right_mean_tokens": 3829.8852459016393,
+      "difference": {
+        "estimate": 0.0,
+        "interval_95": [
+          0.0,
+          0.0
+        ],
+        "queries": 55,
+        "groups": 6,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [],
+      "regressed": []
+    },
+    "budget: 2048 to 4096 tokens, reranked (development)": {
+      "left_recall": 0.4473684210526316,
+      "right_recall": 0.6052631578947368,
+      "left_mean_tokens": 1547.7777777777778,
+      "right_mean_tokens": 3825.9841269841268,
+      "difference": {
+        "estimate": 0.15789473684210525,
+        "interval_95": [
+          0.05263157894736842,
+          0.3157894736842105
+        ],
+        "queries": 57,
+        "groups": 7,
+        "seed": 77,
+        "method": "source/topic-cluster-percentile-bootstrap",
+        "warning": "Fewer than 10 independent groups; interval is exploratory."
+      },
+      "improved": [
+        "compound-json-dumps-pickle-dumps",
+        "compound-pathlib-Path-shutil-copy2",
+        "gzip-open",
+        "itertools-chain",
+        "itertools-count",
+        "itertools-repeat",
+        "json-JSONEncoder",
+        "statistics-mean",
+        "statistics-stdev",
+        "zlib-crc32"
+      ],
+      "regressed": []
+    }
+  }
+}

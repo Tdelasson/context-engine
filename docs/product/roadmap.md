@@ -443,9 +443,14 @@ selection remains optional.
 * [#79](https://github.com/Tdelasson/context-engine/issues/79) — End-to-end answer quality and complete-request context usage.
 * [#80](https://github.com/Tdelasson/context-engine/issues/80) — Latency, memory, and capacity at realistic scale.
 
-PR #81 merged the dataset, ablations, and answer runner for #77–#79. An AI reviewed the
-labels; the answer-quality run is incomplete. PR #107 measured search latency for #80. Query transformation
-has not been implemented and has no issue yet. Metadata extraction is limited to
+The evaluation work for #77–#79 is recorded: the [label review](../experiments/technical-independent-label-review.md),
+the [ablation findings](../experiments/rag-ablation-findings.md) and the
+[answer quality report](../experiments/rag-answer-quality.md). An AI reviewed the labels and the answers;
+no human has. For #80, PR #107 measured search latency. The load test
+(`benchmarks/benchmark_search_load.py`) has not been run yet and waits for the PC the app will mainly
+run on.
+
+Query transformation has not been implemented and has no issue yet. Metadata extraction is limited to
 source, heading, and page provenance recorded during processing and chunking.
 
 ---
@@ -724,7 +729,7 @@ Context Engine v1.0 should demonstrate:
 
 **Current milestone:** M5 — Modern RAG
 
-**Project phase:** The Modern RAG retrieval pipeline is merged. Broader RAG evaluation (#77–#80) is in progress before M5 closes and M6 — Context Engine begins.
+**Project phase:** The Modern RAG retrieval pipeline is merged. Load testing (#80) remains before M5 closes and M6 — Context Engine begins.
 
 **Completed milestones:**
 
@@ -772,8 +777,8 @@ Context Engine v1.0 should demonstrate:
 * [x] Establish the M5 chunked dense benchmark (#64, PR #71), with evidence-span evaluation and recorded dense comparisons.
 * [x] Add and benchmark lexical BM25 (#66), hybrid retrieval (#67), and optional reranking (#68) against the M5 evidence-span dense baseline.
 * [x] Add optional deterministic evidence selection and application-controlled token budgeting (#69), with paired dense/hybrid-reranked comparisons.
-* [ ] Expand the RAG dataset and run controlled ablations (#77, #78; PR #81).
-* [ ] Measure end-to-end answer quality (#79; PR #81).
+* [x] Expand the RAG dataset and run controlled ablations (#77, #78), with AI-reviewed labels.
+* [x] Measure end-to-end answer quality (#79), with AI-scored answers.
 * [ ] Benchmark latency, memory, and capacity at realistic scale (#80).
 * [ ] Decide whether query transformation is in M5 scope.
 
