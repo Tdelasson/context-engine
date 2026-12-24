@@ -25,7 +25,7 @@ from benchmarks.technical_dataset import (
 from context_engine.agent.runtime import AgentRuntime
 from context_engine.core.composition import configure_evidence_selection
 from context_engine.core.prompts import SYSTEM_PROMPT as APP_SYSTEM_PROMPT
-from context_engine.core.settings import ApplicationSettings
+from context_engine.core.settings import ApplicationConfigurationError, ApplicationSettings
 from context_engine.models import ModelGateway, ModelMessage, ModelRequest, ModelResponse, ModelRole
 from context_engine.models.evidence_counting import QwenEvidenceTokenCounter
 from context_engine.models.ollama import OllamaModelGateway
@@ -643,7 +643,13 @@ def main() -> None:
         names = ", ".join("--" + key.replace("_", "-") for key in given)
         parser.error(f"--setup app takes these from the app's settings: {names}")
     tuned = {**BENCHMARK_DEFAULTS, **given}
-    app_settings = ApplicationSettings(model_id=args.model_id) if args.setup == "app" else None
+    app_settings = None
+    if args.setup == "app":
+        try:
+            # The app reads the same environment, so an opt-out such as dense search is measured.
+            app_settings = replace(ApplicationSettings.from_environment(), model_id=args.model_id)
+        except ApplicationConfigurationError as exc:
+            parser.error(str(exc))
     args.path = args.path or default_path(app_settings)
     timeout_seconds = args.timeout_seconds
     if timeout_seconds is None:
@@ -710,6 +716,13 @@ def main() -> None:
                     "max_iterations": app_settings.max_model_iterations,
                     "evidence_selection": app_settings.evidence_selection_enabled,
                 }
+                if app_settings.evidence_selection_enabled:
+                    setup |= {
+                        "budget": app_settings.evidence_token_budget,
+                        "threshold": app_settings.evidence_overlap_threshold,
+                        "candidate_limit": app_settings.evidence_candidate_limit,
+                        "max_results": app_settings.evidence_max_results,
+                    }
             system_prompt = APP_SYSTEM_PROMPT if app_settings else SYSTEM_PROMPT
             history = load_history(args.history_file) if args.history_file else ()
             record_identity(

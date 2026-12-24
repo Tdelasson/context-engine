@@ -6,7 +6,8 @@ locally. It replaced the Streamlit workbench in #93.
 ## Setup
 
 1. Activate the project's Python environment and install dependencies with
-   `python -m pip install -e ".[api,pdf,dev]"`.
+   `python -m pip install -e ".[api,pdf,dev]" "huggingface-hub>=0.34"`. Older versions of
+   `huggingface-hub` do not have the `hf` command used in step 4.
 2. Start Docker Desktop, then local Qdrant on `http://127.0.0.1:6333`:
    `docker run --rm --name context-engine-qdrant -p 6333:6333 qdrant/qdrant`.
 3. Install/start Ollama and pull a small tool-capable model, for example

@@ -59,7 +59,7 @@ Docker.
 ```bash
 git clone https://github.com/Tdelasson/context-engine.git
 cd context-engine
-python -m pip install -e ".[api,pdf]"
+python -m pip install -e ".[api,pdf]" "huggingface-hub>=0.34"
 docker run --rm -p 6333:6333 qdrant/qdrant
 ```
 
