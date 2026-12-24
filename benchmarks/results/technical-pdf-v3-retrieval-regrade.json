@@ -1,0 +1,445 @@
+{
+  "artifact": "technical-pdf-v2-qdrant.json.gz",
+  "strict": {
+    "dataset_id": "english-technical-pdf-v3",
+    "dataset_sha256": "6eeacace56b47056fd1fb2eb4cee2d60efb30e35dc2a930eb8260c5fcab1cd0c",
+    "ignore_declarations": false,
+    "paths": {
+      "dense": {
+        "candidates_20": {
+          "estimate": 0.5833333333333334,
+          "interval_95": [
+            0.5833333333333334,
+            0.5833333333333334
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "ranked_5": {
+          "estimate": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "selected": {
+          "estimate": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "all_required": 0.0,
+        "mean_tokens": 3779.1666666666665,
+        "losses": {
+          "not_found": 4,
+          "found_but_ranked_too_low": 5
+        }
+      },
+      "hybrid": {
+        "candidates_20": {
+          "estimate": 0.8333333333333334,
+          "interval_95": [
+            0.8333333333333334,
+            0.8333333333333334
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "ranked_5": {
+          "estimate": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "selected": {
+          "estimate": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "all_required": 0.0,
+        "mean_tokens": 1562.5,
+        "losses": {
+          "found_but_ranked_too_low": 7,
+          "not_found": 2
+        }
+      },
+      "lexical": {
+        "candidates_20": {
+          "estimate": 0.5833333333333334,
+          "interval_95": [
+            0.5833333333333334,
+            0.5833333333333334
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "ranked_5": {
+          "estimate": 0.16666666666666666,
+          "interval_95": [
+            0.16666666666666666,
+            0.16666666666666666
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "selected": {
+          "estimate": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "all_required": 0.0,
+        "mean_tokens": 1571.8333333333333,
+        "losses": {
+          "found_but_ranked_too_low": 5,
+          "not_found": 4
+        }
+      },
+      "reranked": {
+        "candidates_20": {
+          "estimate": 0.8333333333333334,
+          "interval_95": [
+            0.8333333333333334,
+            0.8333333333333334
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "ranked_5": {
+          "estimate": 0.5,
+          "interval_95": [
+            0.5,
+            0.5
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "selected": {
+          "estimate": 0.16666666666666666,
+          "interval_95": [
+            0.16666666666666666,
+            0.16666666666666666
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "all_required": 0.16666666666666666,
+        "mean_tokens": 1593.5,
+        "losses": {
+          "found_but_ranked_too_low": 6,
+          "not_found": 2
+        }
+      }
+    },
+    "per_query_selected_recall": {
+      "pdf-argparse-help": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 1.0
+      },
+      "pdf-argparse-positional": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "pdf-argparse-optional": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "pdf-argparse-store-true": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "pdf-argparse-count": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "pdf-argparse-exclusive": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      }
+    }
+  },
+  "declarations_ignored": {
+    "dataset_id": "english-technical-pdf-v3",
+    "dataset_sha256": "6eeacace56b47056fd1fb2eb4cee2d60efb30e35dc2a930eb8260c5fcab1cd0c",
+    "ignore_declarations": true,
+    "paths": {
+      "dense": {
+        "candidates_20": {
+          "estimate": 0.5833333333333334,
+          "interval_95": [
+            0.5833333333333334,
+            0.5833333333333334
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "ranked_5": {
+          "estimate": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "selected": {
+          "estimate": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "all_required": 0.0,
+        "mean_tokens": 3779.1666666666665,
+        "losses": {
+          "not_found": 4,
+          "found_but_ranked_too_low": 5
+        }
+      },
+      "hybrid": {
+        "candidates_20": {
+          "estimate": 0.8333333333333334,
+          "interval_95": [
+            0.8333333333333334,
+            0.8333333333333334
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "ranked_5": {
+          "estimate": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "selected": {
+          "estimate": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "all_required": 0.0,
+        "mean_tokens": 1562.5,
+        "losses": {
+          "found_but_ranked_too_low": 7,
+          "not_found": 2
+        }
+      },
+      "lexical": {
+        "candidates_20": {
+          "estimate": 0.5833333333333334,
+          "interval_95": [
+            0.5833333333333334,
+            0.5833333333333334
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "ranked_5": {
+          "estimate": 0.16666666666666666,
+          "interval_95": [
+            0.16666666666666666,
+            0.16666666666666666
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "selected": {
+          "estimate": 0.0,
+          "interval_95": [
+            0.0,
+            0.0
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "all_required": 0.0,
+        "mean_tokens": 1571.8333333333333,
+        "losses": {
+          "found_but_ranked_too_low": 5,
+          "not_found": 4
+        }
+      },
+      "reranked": {
+        "candidates_20": {
+          "estimate": 0.8333333333333334,
+          "interval_95": [
+            0.8333333333333334,
+            0.8333333333333334
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "ranked_5": {
+          "estimate": 0.5,
+          "interval_95": [
+            0.5,
+            0.5
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "selected": {
+          "estimate": 0.16666666666666666,
+          "interval_95": [
+            0.16666666666666666,
+            0.16666666666666666
+          ],
+          "queries": 6,
+          "groups": 1,
+          "seed": 77,
+          "method": "source/topic-cluster-percentile-bootstrap",
+          "warning": "Fewer than 10 independent groups; interval is exploratory."
+        },
+        "all_required": 0.16666666666666666,
+        "mean_tokens": 1593.5,
+        "losses": {
+          "found_but_ranked_too_low": 6,
+          "not_found": 2
+        }
+      }
+    },
+    "per_query_selected_recall": {
+      "pdf-argparse-help": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 1.0
+      },
+      "pdf-argparse-positional": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "pdf-argparse-optional": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "pdf-argparse-store-true": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "pdf-argparse-count": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      },
+      "pdf-argparse-exclusive": {
+        "dense": 0.0,
+        "hybrid": 0.0,
+        "lexical": 0.0,
+        "reranked": 0.0
+      }
+    }
+  }
+}
