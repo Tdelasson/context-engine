@@ -1329,8 +1329,7 @@ Local development
 
 ```text
 Default LLM
-Default retrieval strategy (dense today; lexical and hybrid are optional)
-Reranker adoption (an optional local cross-encoder exists; disabled by default)
+Default retrieval strategy for the DJ application (hybrid with reranking today, ADR-019)
 Local inference runtime beyond the current Ollama adapter
 HTTP framework (FastAPI selected, ADR-016)
 Sandbox implementation

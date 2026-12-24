@@ -282,10 +282,13 @@ def test_tool_boundary_diagnostics_and_policy() -> None:
     ).execute(invocation)
     assert denied.status is ToolResultStatus.ERROR
     assert scorer.calls == 0
-    successful = ToolRuntime(registry).execute(invocation)
+    runtime = ToolRuntime(registry)
+    successful = runtime.execute(invocation)
     assert successful.status is ToolResultStatus.SUCCESS
     evidence = cast(list[dict[str, Any]], successful.output_as_mapping()["results"])[0]
     assert evidence["diagnostics"][-1]["strategy"] == "reranking"
+    ranking = cast(dict[str, Any], runtime.execution_traces[0].diagnostics_as_mapping()["ranking"])
+    assert ranking[evidence["document_id"]] == evidence["diagnostics"]
     assert evidence["metadata"] == {"source_id": "source", "source_revision": "revision"}
     scorer.scores = RuntimeError("failed")
     failed = ToolRuntime(registry).execute(invocation)
@@ -299,12 +302,12 @@ def test_application_configuration_disabled_and_enabled(monkeypatch: Any) -> Non
     from context_engine.core.settings import ApplicationConfigurationError, ApplicationSettings
 
     upstream = Upstream(results())
-    assert configure_reranking(upstream, ApplicationSettings()) is upstream
+    assert configure_reranking(upstream, ApplicationSettings(reranking_enabled=False)) is upstream
     scorer = Scorer([RerankingScore(r.document.document_id, 1) for r in results()])
     monkeypatch.setattr(
         "context_engine.core.composition.LocalCrossEncoderReranker", lambda _: scorer
     )
-    enabled = configure_reranking(upstream, ApplicationSettings(reranking_enabled=True))
+    enabled = configure_reranking(upstream, ApplicationSettings())
     assert isinstance(enabled, RerankingRetriever)
     assert (
         enabled.retrieve(RetrievalRequest("q"))[0].document is results()[0].document
@@ -315,6 +318,27 @@ def test_application_configuration_disabled_and_enabled(monkeypatch: Any) -> Non
     monkeypatch.setenv("CONTEXT_ENGINE_RERANKING_ENABLED", "maybe")
     with pytest.raises(ApplicationConfigurationError):
         ApplicationSettings.from_environment()
+
+
+def test_app_keeps_ranking_details_on_the_trace_and_away_from_the_model() -> None:
+    from context_engine.core.composition import configure_evidence_selection
+    from context_engine.core.settings import ApplicationSettings
+    from context_engine.tools.runtime import ToolInvocation, ToolRegistry, ToolRuntime
+
+    scorer = Scorer([RerankingScore(r.document.document_id, 1) for r in results()])
+    registry = ToolRegistry()
+    registry.register(
+        configure_evidence_selection(
+            RerankingRetriever(Upstream(results()), scorer), ApplicationSettings()
+        )
+    )
+    runtime = ToolRuntime(registry)
+    result = runtime.execute(ToolInvocation.from_mapping("search_documents", {"query": "q"}))
+    evidence = cast(list[dict[str, Any]], result.output_as_mapping()["results"])
+    assert evidence and all("diagnostics" not in item for item in evidence)
+    ranking = cast(dict[str, Any], runtime.execution_traces[0].diagnostics_as_mapping()["ranking"])
+    assert set(ranking) == {item["document_id"] for item in evidence}
+    assert all(stages[-1]["strategy"] == "reranking" for stages in ranking.values())
 
 
 def test_library_path_disables_truncation_and_preserves_exact_text() -> None:

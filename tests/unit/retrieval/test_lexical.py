@@ -133,8 +133,8 @@ def test_lexical_search_tool_boundary() -> None:
             tool_name="search_documents", arguments={"query": "search_documents"}
         )
     )
-    assert not isinstance(output, ToolOutput)
-    rows = cast(list[dict[str, Any]], output["results"])
+    assert isinstance(output, ToolOutput)
+    rows = cast(list[dict[str, Any]], output.model["results"])
     assert rows[0]["document_id"] == "a"
     assert rows[0]["diagnostics"][0]["score_kind"] == "bm25"
 

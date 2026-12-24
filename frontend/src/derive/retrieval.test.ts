@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SEARCH_OUTPUT_FULL, SELECTION_DIAGNOSTICS, awaitingApprovalRun, makeRun, searchTrace } from '../test/fixtures'
+import { RANKING_DIAGNOSTICS, SEARCH_OUTPUT_FULL, SELECTION_DIAGNOSTICS, awaitingApprovalRun, makeRun, searchTrace } from '../test/fixtures'
 import { deriveRetrieval } from './retrieval'
 
 const stage = (view: NonNullable<ReturnType<typeof deriveRetrieval>>, id: string) =>
@@ -15,7 +15,7 @@ function runWithOutput(output: unknown, diagnostics: Record<string, unknown> | n
 }
 
 describe('deriveRetrieval', () => {
-  it('shows a single dense stage for the default configuration', () => {
+  it('shows a single dense stage for the dense configuration', () => {
     const view = deriveRetrieval(makeRun(), { retrieval_strategy: 'dense' })
 
     expect(view?.strategy).toBe('dense')
@@ -34,7 +34,7 @@ describe('deriveRetrieval', () => {
   })
 
   it('derives the hybrid, reranking and selection stages from the diagnostics', () => {
-    const view = deriveRetrieval(runWithOutput(SEARCH_OUTPUT_FULL, { selection: SELECTION_DIAGNOSTICS }), {
+    const view = deriveRetrieval(runWithOutput(SEARCH_OUTPUT_FULL, { ranking: RANKING_DIAGNOSTICS, selection: SELECTION_DIAGNOSTICS }), {
       retrieval_strategy: 'hybrid',
     })
 
@@ -53,7 +53,7 @@ describe('deriveRetrieval', () => {
   })
 
   it('reads the selection report from the trace of the matching search call', () => {
-    const run = runWithOutput(SEARCH_OUTPUT_FULL, { selection: SELECTION_DIAGNOSTICS })
+    const run = runWithOutput(SEARCH_OUTPUT_FULL, { ranking: RANKING_DIAGNOSTICS, selection: SELECTION_DIAGNOSTICS })
     const otherCall = { ...run.traces[0]!, invocation_id: 'call-0', diagnostics: { selection: { status: 'over_budget', token_count: 9 } } }
     const view = deriveRetrieval({ ...run, traces: [...run.traces, otherCall] }, null)
 
@@ -61,7 +61,7 @@ describe('deriveRetrieval', () => {
   })
 
   it('keeps the selection report when a later search call fails and calls carry no ids', () => {
-    const run = runWithOutput(SEARCH_OUTPUT_FULL, { selection: SELECTION_DIAGNOSTICS })
+    const run = runWithOutput(SEARCH_OUTPUT_FULL, { ranking: RANKING_DIAGNOSTICS, selection: SELECTION_DIAGNOSTICS })
     const succeeded = { ...run.traces[0]!, invocation_id: null }
     const failed = { ...succeeded, status: 'error', output: null, diagnostics: null, error: { error_type: 'ToolInputValidationError', message: 'm' } }
     const view = deriveRetrieval(

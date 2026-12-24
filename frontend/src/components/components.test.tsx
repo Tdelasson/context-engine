@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { api } from '../api/client'
 import {
   PENDING,
+  RANKING_DIAGNOSTICS,
   SEARCH_OUTPUT_FULL,
   SELECTION_DIAGNOSTICS,
   awaitingApprovalRun,
@@ -166,7 +167,7 @@ describe('Inspector', () => {
       </MemoryRouter>,
     )
 
-  it('shows the default dense run: lifecycle, one pipeline stage, evidence, trace, configuration and runtime states', () => {
+  it('shows a dense run: lifecycle, one pipeline stage, evidence, trace, configuration and runtime states', () => {
     renderInspector()
 
     const lifecycle = screen.getByRole('region', { name: 'Execution lifecycle' })
@@ -192,7 +193,7 @@ describe('Inspector', () => {
         searchTrace({
           arguments: {},
           output: SEARCH_OUTPUT_FULL as never,
-          diagnostics: { selection: SELECTION_DIAGNOSTICS },
+          diagnostics: { ranking: RANKING_DIAGNOSTICS, selection: SELECTION_DIAGNOSTICS },
         }),
       ],
     })

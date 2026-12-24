@@ -21,7 +21,7 @@ class ApplicationSettings:
     evidence_candidate_limit: int = 20
     evidence_max_results: int = 5
     evidence_tokenizer_directory: str = ""
-    retrieval_strategy: str = "dense"
+    retrieval_strategy: str = "hybrid"
     lexical_collection_name: str = "context-engine-workbench-m5-bm25-v1"
     hybrid_dense_candidates: int = 20
     hybrid_lexical_candidates: int = 20
@@ -44,7 +44,7 @@ class ApplicationSettings:
     max_pdf_upload_bytes: int = 10 * 1024 * 1024
     max_pdf_pages: int = 100
     max_pdf_text_characters: int = 1024 * 1024
-    reranking_enabled: bool = False
+    reranking_enabled: bool = True
     reranking_model_reference: str = "cross-encoder/ms-marco-MiniLM-L6-v2"
     reranking_revision: str | None = None
     reranking_device: str = "cpu"
@@ -201,7 +201,9 @@ class ApplicationSettings:
             lexical_collection_name=os.getenv(
                 "CONTEXT_ENGINE_LEXICAL_COLLECTION", defaults.lexical_collection_name
             ),
-            reranking_enabled=_read_bool("CONTEXT_ENGINE_RERANKING_ENABLED", False),
+            reranking_enabled=_read_bool(
+                "CONTEXT_ENGINE_RERANKING_ENABLED", defaults.reranking_enabled
+            ),
             reranking_model_reference=os.getenv(
                 "CONTEXT_ENGINE_RERANKING_MODEL_REFERENCE", defaults.reranking_model_reference
             ),

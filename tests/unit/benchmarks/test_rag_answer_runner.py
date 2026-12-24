@@ -247,7 +247,7 @@ class Cli:
         monkeypatch.setattr(EvaluationOllamaGateway, "generate", generate)
 
     def run(self, *extra: str) -> dict[str, Any]:
-        arguments = ["runner", "--setup", "app", "--model-id", "llama3.2:1b"]
+        arguments = ["runner", "--setup", "app", "--model-id", "llama3.2:1b", "--path", "dense"]
         arguments += ["--embedding-reference", "local", "--output", str(self.output)]
         arguments += ["--query-ids", "json-dumps", "json-load", "json-JSONDecoder", *extra]
         self.monkeypatch.setattr("sys.argv", arguments)
@@ -322,6 +322,14 @@ def test_resume_refuses_a_different_or_finished_run_without_touching_it(cli: Cli
     with pytest.raises(SystemExit, match="already complete"):
         cli.run("--resume")
     assert cli.output.read_bytes() == before
+
+
+def test_app_setup_defaults_to_the_apps_own_search() -> None:
+    assert runner.default_path(None) == "dense"
+    assert runner.default_path(ApplicationSettings()) == "reranked"
+    assert runner.default_path(ApplicationSettings(reranking_enabled=False)) == "hybrid"
+    dense = ApplicationSettings(retrieval_strategy="dense", reranking_enabled=False)
+    assert runner.default_path(dense) == "dense"
 
 
 def test_timeout_and_threads_are_configurable_and_recorded(cli: Cli) -> None:

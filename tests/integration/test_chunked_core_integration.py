@@ -46,9 +46,11 @@ def test_real_chunked_application_replacement_catalog_restart_and_cleanup(
     ):
         pytest.skip("Enable both local embedding and Qdrant integration for chunked composition.")
     qdrant = pytest.importorskip("qdrant_client")
+    collection = f"context-engine-chunk-application-it-{uuid4().hex}"
     settings = replace(
         ApplicationSettings.from_environment(),
-        collection_name=f"context-engine-chunk-application-it-{uuid4().hex}",
+        collection_name=collection,
+        lexical_collection_name=collection,
     )
     monkeypatch.setattr(
         composition_module, "OllamaModelGateway", lambda **kwargs: ControlledGateway()
@@ -107,6 +109,6 @@ def test_real_chunked_application_replacement_catalog_restart_and_cleanup(
     finally:
         client = qdrant.QdrantClient(url=settings.qdrant_url)
         try:
-            client.delete_collection(settings.collection_name)
+            client.delete_collection(collection)
         finally:
             client.close()

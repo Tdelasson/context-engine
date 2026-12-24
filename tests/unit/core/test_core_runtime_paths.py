@@ -72,10 +72,13 @@ def test_malformed_model_proposal_is_reported_as_failed() -> None:
     assert "Unsupported model finish reason" in record.error_message
 
 
-def test_live_hybrid_composition_retains_tool_boundary(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_default_composition_reranks_hybrid_behind_the_tool_boundary(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     from context_engine.core import composition
     from context_engine.retrieval import VectorStoreCollectionConfig
     from context_engine.retrieval.hybrid import HybridRetriever
+    from context_engine.retrieval.reranking import RerankingRetriever
     from context_engine.retrieval.retriever import RetrievalRequest
     from context_engine.retrieval.vector_store import SearchResult
     from context_engine.tools.retrieval import SearchDocumentsTool
@@ -96,6 +99,11 @@ def test_live_hybrid_composition_retains_tool_boundary(monkeypatch: pytest.Monke
         def retrieve(self, request: RetrievalRequest) -> tuple[SearchResult, ...]:
             return ()
 
+    class UnusedReranker:
+        model_id = "fixture"
+        configuration_id = "fixture"
+        score_kind = "fixture"
+
     captured: list[object] = []
 
     def store_factory(config: VectorStoreCollectionConfig, **kwargs: object) -> MemorySourceStore:
@@ -103,9 +111,9 @@ def test_live_hybrid_composition_retains_tool_boundary(monkeypatch: pytest.Monke
         store.collection_config = config
         return store
 
-    def capture_tool(retriever: object) -> object:
+    def capture_tool(retriever: object, **kwargs: object) -> object:
         captured.append(retriever)
-        return SearchDocumentsTool(retriever)  # type: ignore[arg-type]
+        return SearchDocumentsTool(retriever, **kwargs)  # type: ignore[arg-type]
 
     monkeypatch.setattr(composition, "LocalEmbeddingProvider", lambda _: Provider())
     monkeypatch.setattr(
@@ -113,10 +121,10 @@ def test_live_hybrid_composition_retains_tool_boundary(monkeypatch: pytest.Monke
     )
     monkeypatch.setattr(composition, "_build_lexical_retriever", lambda _: EmptyLexical())
     monkeypatch.setattr(composition, "SearchDocumentsTool", capture_tool)
+    monkeypatch.setattr(composition, "LocalCrossEncoderReranker", lambda _: UnusedReranker())
 
-    built = composition.build_live_application(
-        ApplicationSettings(retrieval_strategy="hybrid", chunk_overlap_tokens=0)
-    )
+    built = composition.build_live_application(ApplicationSettings(chunk_overlap_tokens=0))
 
-    assert isinstance(captured[0], HybridRetriever)
+    assert isinstance(captured[0], RerankingRetriever)
+    assert isinstance(captured[0]._upstream, HybridRetriever)
     assert built.settings.retrieval_strategy == "hybrid"

@@ -88,6 +88,8 @@ is set to `1`. They need real local services:
   listen on.
 - **A local embedding model**, for example `sentence-transformers/all-MiniLM-L6-v2`
   (install the `benchmark` or `api` extra).
+- **The local reranking model**, for tests that start the whole app. See the
+  [app guide](docs/product/agent-workbench.md#hybrid-search-with-reranking-default).
 
 | Test file | Gate variable | Needs |
 | --- | --- | --- |

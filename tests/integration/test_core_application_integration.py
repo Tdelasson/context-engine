@@ -35,9 +35,11 @@ def test_live_application_search_upload_calculation_and_cleanup() -> None:
             "Set CONTEXT_ENGINE_RUN_WORKBENCH_INTEGRATION=1 for the local application test."
         )
     qdrant = pytest.importorskip("qdrant_client")
+    collection = f"context-engine-application-it-{uuid4().hex}"
     settings = replace(
         ApplicationSettings.from_environment(),
-        collection_name=f"context-engine-application-it-{uuid4().hex}",
+        collection_name=collection,
+        lexical_collection_name=collection,
     )
     application = build_live_application(settings)
     try:
@@ -83,6 +85,6 @@ def test_live_application_search_upload_calculation_and_cleanup() -> None:
             url=settings.qdrant_url, timeout=settings.qdrant_timeout_seconds
         )
         try:
-            client.delete_collection(settings.collection_name)
+            client.delete_collection(collection)
         finally:
             client.close()

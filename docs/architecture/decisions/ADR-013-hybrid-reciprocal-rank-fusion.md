@@ -20,7 +20,7 @@ is 20, and request.top_k must not exceed that ceiling. Limits are integers in
 [1,1000]; smoothing is an integer in [0,10000], initially 60. Configuration is
 application-owned and hashed. The model continues proposing only a search query
 through the existing search_documents tool, registry, policy and trace boundary.
-Dense remains the workbench default.
+Dense was the workbench default until ADR-019.
 
 Fuse in Python with equal-weight RRF: each branch contributes 1/(smoothing+rank),
 with one-based ranks. Missing candidates contribute zero. Collapse identical
