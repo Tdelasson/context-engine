@@ -368,6 +368,12 @@ Model Gateway
 
 The goal is to provide the model with relevant information rather than indiscriminately passing all available context.
 
+## 6.3 Implemented so far
+
+`context_engine.context` provides facts and events, a private local SQLite store, and
+deterministic selection within a token budget. Agent runs do not use it yet, and memories are not
+implemented. See [ADR-020](decisions/ADR-020-context-assembly.md).
+
 ---
 
 # 7. Knowledge & Retrieval
