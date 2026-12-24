@@ -39,7 +39,7 @@ def replay(artifact: Path, dataset_path: Path) -> dict[str, Any]:
         by_id = {r.document.document_id: r for r in candidates}
         selected = []
         for tool in row["tool_results"]:
-            if tool["status"] != "success":
+            if tool["status"] != "success" or tool["invocation"]["tool_name"] != "search_documents":
                 continue
             result = tool["output"]
             mapping = result if isinstance(result, dict) else dict(result)

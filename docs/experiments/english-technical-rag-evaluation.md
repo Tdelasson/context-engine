@@ -261,7 +261,7 @@ python -m benchmarks.benchmark_rag_answers \
   --dataset benchmarks/data/retrieval/technical-v1/dataset.json \
   --embedding-reference "$L6_SNAPSHOT" --tokenizer-directory "$QWEN_TOKENIZER" \
   --ollama-url "$EVALUATION_OLLAMA_URL" --split all --budget 4096 --threshold none \
-  --omit-ranking-diagnostics --answer-tokens 256 --max-iterations 4 \
+  --omit-ranking-diagnostics --answer-tokens 256 --max-iterations 4 --num-thread 2 \
   --repeat-ids json-dumps fnmatch-fnmatchcase --output /tmp/answers.json.gz
 ```
 
@@ -271,11 +271,34 @@ compatible snapshot. Never score the incomplete saved pilot as a completed run.
 For history boundaries, `--history-file` takes a JSON array of real user/assistant
 messages; tool-history fabrication is rejected. Review a completed artifact using
 `--review-artifact` after independently recording every primary review.
-To run the workbench model, explicitly supply `--model-id llama3.2:1b` and
-`--allow-tokenizer-proxy` until a matching counter is available. The resulting budget
-is identified as an estimate in Qwen units, not exact Llama token usage; provider
-usage is recorded separately. This proxy mode has controlled tests, not a recorded
-live Llama evaluation in this report.
+
+The answer runner has two setups, recorded in every artifact. The default
+`--setup benchmark`, used by the pilot above, sends a prompt that demands a search,
+citations and abstention, offers only `search_documents`, and applies evidence
+selection. It does not measure the app. `--setup app` uses the app's own prompt,
+tools, search defaults and limits, sends no context size or seed, and needs no
+tokenizer:
+
+```bash
+python -m benchmarks.benchmark_rag_answers --setup app --model-id llama3.2:1b \
+  --embedding-reference "$L6_SNAPSHOT" --ollama-url "$EVALUATION_OLLAMA_URL" \
+  --split all --output /tmp/app-answers.json.gz
+```
+
+The app prompt does not ask for citations or abstention, so expect low citation-based
+task success there; read factual correctness and fact completeness separately. To run
+the workbench model in the benchmark setup, supply `--allow-tokenizer-proxy` until a
+matching counter is available. Its budget is an estimate in Qwen units, not exact Llama
+token usage; provider usage is recorded separately. Neither setup has a recorded live
+Llama evaluation in this report.
+
+All nine pilot failures were connection or timeout errors under a 120-second limit and
+two CPU threads, so they may reflect slow hardware rather than the model. Set
+`--timeout-seconds` and `--num-thread` for the machine; both are recorded. The app setup
+defaults to the app's own 30-second limit. An error on one question is recorded as a
+failed answer and the run continues. If the server becomes unreachable the run stops,
+and the same command with `--resume` continues it. Resuming requires an identical
+configuration and keeps recorded answers, including failed ones.
 
 Results are under `benchmarks/results/technical-v1-*`,
 `technical-pdf-v1-qdrant.json.gz`, `m5-rag-ablation-regression.json.gz`,

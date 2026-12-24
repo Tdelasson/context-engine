@@ -45,6 +45,9 @@ identity/template/configuration and reported usage. Raw payload tokenization is 
 proxy, not the provider's chat-template count. Full context fit and hidden truncation
 remain unverified unless independently established; no new global context subsystem
 or hard provider-context guarantee is introduced.
+The runner's default setup uses a citation-focused prompt and evidence selection; an
+explicit app setup reuses the application's prompt, tools, search defaults and limits.
+Artifacts record which one ran, and only the app setup describes app behaviour.
 Other answering models require an explicit tokenizer-proxy declaration when using
 the supplied Qwen counter. The benchmark gives that proxy its own target identity
 and method; it rejects mismatches otherwise. It does not weaken the production

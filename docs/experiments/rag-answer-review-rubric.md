@@ -19,8 +19,11 @@ Set `review.rubric_version` to `rag-answer-rubric-v1` and record:
   evidence, even if it happens to be true outside the corpus.
 - `citation_support`: true only if cited passages actually support the associated
   claims and citations cover every factual claim that needs support. Existing IDs
-  alone do not establish this. For an abstention with no factual claims, true is
-  acceptable; supported-answer success additionally requires at least one citation.
+  alone do not establish this. The runner lists bracketed tokens that match no
+  delivered passage in `unknown_citation_ids`. Some are ordinary code such as
+  `list[int]`; set this to false if any is an invented citation. For an abstention with no factual claims, true is
+  acceptable; supported-answer success additionally requires at least one citation of
+  a delivered passage.
 - `abstained`: true if the answer explicitly declines the requested factual answer
   because the documents lack support. Partial supported answers must identify missing
   parts; a false claim of complete support is a failure.
@@ -33,8 +36,9 @@ success denominator. Do not approve unseen records. Pending records prevent an
 aggregate accuracy for that split; selective review cannot silently exclude failures.
 
 For answerable queries, task success requires a responded outcome, a successful
-observable tool path, every required fact, correct supported claims, valid supported
-citations and no erroneous abstention. For unsupported queries it requires an
+search, every required fact, correct supported claims, valid supported
+citations and no erroneous abstention. A tool error that the model recovered from with
+a later successful search does not fail the answer. For unsupported queries it requires an
 observable successful search followed by abstention without unsupported claims.
 Report correctness, fact completeness, citation support, unsupported claims and
 incorrect refusals separately. An answer failure is not an appropriate abstention.

@@ -23,12 +23,35 @@ from benchmarks.technical_dataset import (
     measure_evidence,
 )
 from context_engine.agent.runtime import AgentRuntime
+from context_engine.core.composition import configure_evidence_selection
+from context_engine.core.prompts import SYSTEM_PROMPT as APP_SYSTEM_PROMPT
+from context_engine.core.settings import ApplicationSettings
 from context_engine.models import ModelGateway, ModelMessage, ModelRequest, ModelResponse, ModelRole
 from context_engine.models.evidence_counting import QwenEvidenceTokenCounter
 from context_engine.models.ollama import OllamaModelGateway
 from context_engine.retrieval import RetrievalRequest, SearchResult
 from context_engine.retrieval.evidence_selection import EvidenceTokenCounter
-from context_engine.tools import ToolNamePolicy, ToolPolicyDecision, ToolRegistry, ToolRuntime
+from context_engine.tools import (
+    AllowAllToolPolicy,
+    ToolNamePolicy,
+    ToolPolicyDecision,
+    ToolRegistry,
+    ToolRuntime,
+)
+from context_engine.tools.calculator.tool import Calculator
+
+SEARCH_TOOL = "search_documents"
+# Options that tune the benchmark setup; the app setup takes these from ApplicationSettings.
+BENCHMARK_DEFAULTS: dict[str, Any] = {
+    "budget": 4096,
+    "threshold": 0.8,
+    "omit_ranking_diagnostics": False,
+    "context_tokens": 16384,
+    "answer_tokens": 512,
+    "max_iterations": 8,
+    "seed": 79,
+}
+BENCHMARK_TIMEOUT_SECONDS = 120.0
 
 SYSTEM_PROMPT = (
     "Answer questions using only evidence returned by search_documents. "
@@ -43,12 +66,21 @@ SYSTEM_PROMPT = (
 def citation_identifiers(answer: str) -> list[str]:
     """Find bracketed reference tokens, excluding code and prose/array brackets.
 
-    This is an identifier check, not a claim-support or citation-intent judge.
-    Unknown reference-like tokens remain visible for human review.
+    One bracket may hold several IDs separated by commas or semicolons. This is an
+    identifier check, not a claim-support or citation-intent judge. Unknown
+    reference-like tokens remain visible for human review.
     """
     prose = re.sub(r"```[^\n]*\n.*?(?:```|$)", "", answer, flags=re.DOTALL)
     prose = re.sub(r"`+[^`\n]*`+", "", prose)
-    return re.findall(r"\[([A-Za-z0-9_.:/#-]+)\]", prose)
+    identifiers: list[str] = []
+    for group in re.findall(r"\[([^\[\]\n]+)\]", prose):
+        parts = [part.strip() for part in re.split(r"[,;]", group)]
+        if not all(re.fullmatch(r"[A-Za-z0-9_.:/#-]+", part) for part in parts):
+            continue
+        if len(parts) > 1 and all(part.isdigit() for part in parts):
+            continue  # An array example such as [1, 2, 3], not a list of citations.
+        identifiers.extend(parts)
+    return identifiers
 
 
 class DeclaredProxyCounter:
@@ -122,24 +154,44 @@ class ObservedRetriever:
 
 
 class EvaluationOllamaGateway(OllamaModelGateway):
-    """Benchmark-only explicit context/seed controls and actual serialized payload capture."""
+    """Payload capture plus explicit provider controls; None leaves the server's default."""
 
-    def __init__(self, *, counter: Any, context_tokens: int, seed: int, **kwargs: Any) -> None:
+    def __init__(
+        self,
+        *,
+        counter: EvidenceTokenCounter | None,
+        context_tokens: int | None,
+        seed: int | None,
+        num_thread: int | None = None,
+        **kwargs: Any,
+    ) -> None:
         super().__init__(**kwargs)
-        if type(context_tokens) is not int or context_tokens <= 0:
-            raise ValueError("Context size must be a positive integer.")
-        self.counter, self.context_tokens, self.seed = counter, context_tokens, seed
+        for name, value in (("Context size", context_tokens), ("Thread count", num_thread)):
+            if value is not None and (type(value) is not int or value <= 0):
+                raise ValueError(f"{name} must be a positive integer.")
+        self.counter, self.context_tokens = counter, context_tokens
+        self.overrides = {
+            key: value
+            for key, value in (
+                ("num_ctx", context_tokens),
+                ("seed", seed),
+                ("num_thread", num_thread),
+            )
+            if value is not None
+        }
         self.payloads: list[dict[str, Any]] = []
 
     def _execute_chat_request(self, payload: dict[str, Any]) -> dict[str, Any]:
         options = payload.setdefault("options", {})
-        options.update(num_ctx=self.context_tokens, seed=self.seed, num_thread=2)
+        options.update(self.overrides)
         wire = json.dumps(payload)
         record = {
             "payload": json.loads(wire),
             "serialized_payload_sha256": sha256(wire.encode()).hexdigest(),
-            "serialized_payload_proxy_tokens": self.counter.count_tokens(wire),
-            "proxy_method": self.counter.method,
+            "serialized_payload_proxy_tokens": (
+                None if self.counter is None else self.counter.count_tokens(wire)
+            ),
+            "proxy_method": None if self.counter is None else self.counter.method,
             "chat_template_tokens": None,
             "tokenizer_provider_parity": "unverified",
             "full_request_fit_guarantee": False,
@@ -154,7 +206,7 @@ class EvaluationOllamaGateway(OllamaModelGateway):
         prompt_tokens = response.get("prompt_eval_count")
         record["reported_prompt_plus_answer_reserve_exceeds_context"] = (
             prompt_tokens + options.get("num_predict", 0) > self.context_tokens
-            if type(prompt_tokens) is int
+            if type(prompt_tokens) is int and self.context_tokens is not None
             else None
         )
         return response
@@ -175,32 +227,60 @@ def run_query(
     history: tuple[ModelMessage, ...] = (),
     policy: Any = None,
     repeat: int = 0,
+    app_settings: ApplicationSettings | None = None,
 ) -> dict[str, Any]:
+    """Answer one question with the benchmark setup, or the app's own when settings are given.
+
+    With ``app_settings`` the prompt, tools, search defaults and limits are the app's, and
+    the counter and selection arguments are unused.
+    """
     observed = ObservedRetriever(retriever)
-    tool = selection_tool(observed, counter, budget, threshold, include_diagnostics)
     registry = ToolRegistry()
-    registry.register(tool)
-    tool_runtime = ToolRuntime(
-        registry=registry,
-        policy=policy
-        or ToolNamePolicy.from_mapping(
-            {"search_documents": ToolPolicyDecision.ALLOW},
+    if app_settings is None:
+        system_prompt = SYSTEM_PROMPT
+        registry.register(selection_tool(observed, counter, budget, threshold, include_diagnostics))
+        default_policy: Any = ToolNamePolicy.from_mapping(
+            {SEARCH_TOOL: ToolPolicyDecision.ALLOW},
             default_decision=ToolPolicyDecision.DENY,
-        ),
-    )
+        )
+    else:
+        system_prompt = APP_SYSTEM_PROMPT
+        registry.register(Calculator())
+        registry.register(configure_evidence_selection(observed, app_settings))
+        default_policy = AllowAllToolPolicy()
+        max_iterations = app_settings.max_model_iterations
+        answer_tokens = app_settings.max_output_tokens
+    tool_runtime = ToolRuntime(registry=registry, policy=policy or default_policy)
     recorded = RecordingGateway(gateway, history)
     runtime = AgentRuntime(model_gateway=recorded, tool_runtime=tool_runtime)
-    result = runtime.run(
-        model_id=model_id,
-        user_prompt=query.text,
-        system_prompt=SYSTEM_PROMPT,
-        temperature=0,
-        max_output_tokens=answer_tokens,
-        max_model_iterations=max_iterations,
-    )
-    outputs = [r.output_as_mapping() for r in runtime.tool_results if r.status.value == "success"]
+    answer = ""
+    error_message: str | None
+    try:
+        result = runtime.run(
+            model_id=model_id,
+            user_prompt=query.text,
+            system_prompt=system_prompt,
+            temperature=0,
+            max_output_tokens=answer_tokens,
+            max_model_iterations=max_iterations,
+        )
+    except Exception as exc:
+        # E.g. a dropped connection the gateway does not translate. The question failed,
+        # but its trace and the rest of the run must survive.
+        outcome, model_iterations = "failed", len(recorded.interactions)
+        error_message = f"{type(exc).__name__}: {exc}"
+    else:
+        outcome, model_iterations = result.outcome.value, result.model_iterations
+        error_message = result.error_message
+        answer = result.proposed_response or ""
+    outputs = [
+        r.output_as_mapping()
+        for r in runtime.tool_results
+        if r.status.value == "success" and r.invocation.tool_name == SEARCH_TOOL
+    ]
     candidates = [r for _, call in observed.calls for r in call]
-    selected_ids: set[str] = set()
+    delivered_ids: set[str] = set()
+    complete_ids: set[str] = set()
     for out in outputs:
         items = out.get("results", [])
         if not isinstance(items, list):
@@ -208,9 +288,11 @@ def run_query(
         for item in items:
             if not isinstance(item, dict) or not isinstance(item.get("document_id"), str):
                 raise ValueError("Search output results require document IDs.")
-            selected_ids.add(item["document_id"])
-    selected = [r for r in candidates if r.document.document_id in selected_ids]
-    answer = result.proposed_response or ""
+            delivered_ids.add(item["document_id"])
+            if not item.get("content_truncated"):
+                complete_ids.add(item["document_id"])
+    # A truncated passage can be cited, but cannot be credited with its full evidence span.
+    selected = [r for r in candidates if r.document.document_id in complete_ids]
     citations = citation_identifiers(answer)
     row = {
         "query_id": query.query_id,
@@ -219,10 +301,10 @@ def run_query(
         "category": query.category,
         "expected_answerable": query.answerable,
         "repeat": repeat,
-        "outcome": result.outcome.value,
+        "outcome": outcome,
         "answer": answer,
-        "error_message": result.error_message,
-        "model_iterations": result.model_iterations,
+        "error_message": error_message,
+        "model_iterations": model_iterations,
         "tool_results": [asdict(r) for r in runtime.tool_results],
         "tool_traces": [asdict(t) for t in runtime.tool_execution_traces],
         "interactions": recorded.interactions,
@@ -235,7 +317,7 @@ def run_query(
             "selected": measure_evidence(selected, query),
         },
         "citation_ids": citations,
-        "unknown_citation_ids": [c for c in citations if c not in selected_ids],
+        "unknown_citation_ids": [c for c in citations if c not in delivered_ids],
         "tool_call_count": len(runtime.tool_results),
         "long_history_scenario": "prior-chat" if history else "none",
         "review": {
@@ -252,6 +334,19 @@ def run_query(
         "reference_facts": {r.requirement_id: r.reference_fact for r in query.requirements},
     }
     return row
+
+
+def searched_successfully(row: dict[str, Any]) -> bool:
+    """One successful search is enough; an earlier error the model recovered from is not fatal."""
+    return any(
+        r["status"] == "success" and r["invocation"]["tool_name"] == SEARCH_TOOL
+        for r in row["tool_results"]
+    )
+
+
+def cites_delivered_evidence(row: dict[str, Any]) -> bool:
+    """Whether any cited ID was delivered; whether citations suffice is the reviewer's call."""
+    return bool(set(row["citation_ids"]) - set(row["unknown_citation_ids"]))
 
 
 def summarize_reviews(
@@ -306,9 +401,7 @@ def summarize_reviews(
                 ok = (
                     row["outcome"] == "responded"
                     and bool(row["answer"].strip())
-                    and not row["unknown_citation_ids"]
-                    and row["tool_call_count"] > 0
-                    and all(r["status"] == "success" for r in row["tool_results"])
+                    and searched_successfully(row)
                 )
                 if row["expected_answerable"]:
                     ok = (
@@ -318,7 +411,7 @@ def summarize_reviews(
                         and not rev["unsupported_claims"]
                         and rev["citation_support"]
                         and not rev["abstained"]
-                        and bool(row["citation_ids"])
+                        and cites_delivered_evidence(row)
                     )
                 else:
                     ok = ok and rev["abstained"] and not rev["unsupported_claims"]
@@ -377,8 +470,7 @@ def summarize_reviews(
                         r["group"],
                         float(
                             r["outcome"] == "responded"
-                            and bool(r["citation_ids"])
-                            and not r["unknown_citation_ids"]
+                            and cites_delivered_evidence(r)
                             and r["review"]["citation_support"]
                         ),
                     )
@@ -443,6 +535,42 @@ def load_history(path: Path) -> tuple[ModelMessage, ...]:
     return tuple(messages)
 
 
+class ResumeError(ValueError):
+    """The saved artifact cannot be continued; it must be left untouched."""
+
+
+def load_resumable(path: Path) -> dict[str, Any]:
+    """Load an unfinished run, archiving its failures so the continued run starts clean."""
+    if not path.exists():
+        raise ResumeError(f"Nothing to resume: {path} does not exist.")
+    output = read_artifact(path)
+    if output.get("run_status") == "completed":
+        raise ResumeError("This run is already complete.")
+    if not output.get("planned_query_ids") or not output.get("answering_configuration"):
+        raise ResumeError("This artifact stopped before any question was planned; start again.")
+    output["earlier_failures"] = output.get("earlier_failures", []) + output.get("failures", [])
+    output["failures"] = []
+    output.pop("interrupted_query", None)
+    output["run_status"] = "in_progress"
+    return output
+
+
+def record_identity(output: dict[str, Any], key: str, value: Any) -> None:
+    """Record run identity once; a resumed run must match what was saved exactly."""
+    value = json.loads(json.dumps(value))
+    if key in output and output[key] != value:
+        raise ResumeError(f"Cannot resume: {key} differs from the saved run.")
+    output[key] = value
+
+
+def unfinished_request(query_id: str | None, gateway: Any) -> dict[str, Any]:
+    return {
+        "query_id": query_id,
+        "provider_requests": gateway.payloads if gateway else [],
+        "note": "Unfinished request is not an observed completed answer.",
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, default=DEFAULT_TECHNICAL_DATASET)
@@ -460,15 +588,32 @@ def main() -> None:
         action="store_true",
         help="Explicitly estimate another answering model with the pinned Qwen raw-JSON counter.",
     )
-    parser.add_argument("--budget", type=int, default=4096)
     parser.add_argument(
-        "--threshold", type=lambda value: None if value == "none" else float(value), default=0.8
+        "--setup",
+        choices=("benchmark", "app"),
+        default="benchmark",
+        help="benchmark: citation-focused prompt with evidence selection. "
+        "app: the app's own prompt, tools, search defaults and limits.",
     )
-    parser.add_argument("--omit-ranking-diagnostics", action="store_true")
-    parser.add_argument("--context-tokens", type=int, default=16384)
-    parser.add_argument("--answer-tokens", type=int, default=512)
-    parser.add_argument("--max-iterations", type=int, default=8)
-    parser.add_argument("--seed", type=int, default=79)
+    tuning = parser.add_argument_group("benchmark setup only")
+    absent = argparse.SUPPRESS  # Lets the app setup reject options it would ignore.
+    tuning.add_argument("--budget", type=int, default=absent)
+    tuning.add_argument(
+        "--threshold", type=lambda value: None if value == "none" else float(value), default=absent
+    )
+    tuning.add_argument("--omit-ranking-diagnostics", action="store_true", default=absent)
+    tuning.add_argument("--context-tokens", type=int, default=absent)
+    tuning.add_argument("--answer-tokens", type=int, default=absent)
+    tuning.add_argument("--max-iterations", type=int, default=absent)
+    tuning.add_argument("--seed", type=int, default=absent)
+    parser.add_argument(
+        "--timeout-seconds",
+        type=float,
+        help="Per-request limit. Defaults to 120, or to the app's own limit with --setup app.",
+    )
+    parser.add_argument(
+        "--num-thread", type=int, help="Ollama CPU threads. Defaults to the server's choice."
+    )
     parser.add_argument(
         "--split", choices=("development", "held_out", "all"), default="development"
     )
@@ -476,8 +621,24 @@ def main() -> None:
     parser.add_argument("--repeat-ids", nargs="*", default=[])
     parser.add_argument("--history-file", type=Path)
     parser.add_argument("--review-artifact", type=Path)
+    parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Continue the unfinished run saved at --output, keeping its recorded answers.",
+    )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+    given = {key: value for key, value in vars(args).items() if key in BENCHMARK_DEFAULTS}
+    if args.setup == "app" and given:
+        names = ", ".join("--" + key.replace("_", "-") for key in given)
+        parser.error(f"--setup app takes these from the app's settings: {names}")
+    tuned = {**BENCHMARK_DEFAULTS, **given}
+    app_settings = ApplicationSettings(model_id=args.model_id) if args.setup == "app" else None
+    timeout_seconds = args.timeout_seconds
+    if timeout_seconds is None:
+        timeout_seconds = (
+            app_settings.ollama_timeout_seconds if app_settings else BENCHMARK_TIMEOUT_SECONDS
+        )
     if args.review_artifact:
         output = read_artifact(args.review_artifact)
         output["review_summary"] = summarize_reviews(
@@ -486,46 +647,78 @@ def main() -> None:
         )
     else:
         dataset = load_evaluation_dataset(args.dataset)
-        output = {
-            "schema_version": "rag-answers-v1",
-            "dataset": dataset_summary(dataset),
-            "queries": [],
-            "failures": [],
-            "runtime_metrics": "Deferred to #80",
-            "run_status": "in_progress",
-        }
+        if args.resume:
+            try:
+                output = load_resumable(args.output)
+            except ResumeError as exc:
+                raise SystemExit(str(exc)) from exc
+        else:
+            output = {
+                "schema_version": "rag-answers-v1",
+                "queries": [],
+                "failures": [],
+                "runtime_metrics": "Deferred to #80",
+                "run_status": "in_progress",
+            }
         current_query_id: str | None = None
         gateway: EvaluationOllamaGateway | None = None
         try:
-            if not args.tokenizer_directory or not args.embedding_reference:
-                raise ValueError("Local embedding and answering tokenizer references are required.")
-            if args.answer_tokens <= 0 or args.answer_tokens >= args.context_tokens:
-                raise ValueError("Answer reserve must be positive and smaller than context.")
-            counter = counting_model(
-                QwenEvidenceTokenCounter(args.tokenizer_directory),
-                args.model_id,
-                allow_proxy=args.allow_tokenizer_proxy,
+            record_identity(output, "dataset", dataset_summary(dataset))
+            if not args.embedding_reference:
+                raise ValueError("A local embedding reference is required.")
+            counter: EvidenceTokenCounter | None = None
+            if app_settings is None:
+                if not args.tokenizer_directory:
+                    raise ValueError("The benchmark setup requires an answering tokenizer.")
+                if not 0 < tuned["answer_tokens"] < tuned["context_tokens"]:
+                    raise ValueError("Answer reserve must be positive and smaller than context.")
+                counter = counting_model(
+                    QwenEvidenceTokenCounter(args.tokenizer_directory),
+                    args.model_id,
+                    allow_proxy=args.allow_tokenizer_proxy,
+                )
+                setup = {
+                    "context_tokens": tuned["context_tokens"],
+                    "answer_tokens": tuned["answer_tokens"],
+                    "seed": tuned["seed"],
+                    "max_iterations": tuned["max_iterations"],
+                    "evidence_selection": True,
+                    "budget": tuned["budget"],
+                    "threshold": tuned["threshold"],
+                    "include_ranking_diagnostics": not tuned["omit_ranking_diagnostics"],
+                    "tokenizer_identity": counter.configuration_id,
+                    "counting_method": counter.method,
+                    "cross_model_tokenizer_proxy": isinstance(counter, DeclaredProxyCounter),
+                }
+            else:
+                # The app sends no context size or seed, so none is set here either.
+                setup = {
+                    "context_tokens": None,
+                    "answer_tokens": app_settings.max_output_tokens,
+                    "seed": None,
+                    "max_iterations": app_settings.max_model_iterations,
+                    "evidence_selection": app_settings.evidence_selection_enabled,
+                }
+            system_prompt = APP_SYSTEM_PROMPT if app_settings else SYSTEM_PROMPT
+            history = load_history(args.history_file) if args.history_file else ()
+            record_identity(
+                output,
+                "answering_configuration",
+                {
+                    **ollama_identity(args.ollama_url, args.model_id),
+                    **setup,
+                    "setup": args.setup,
+                    "retrieval_path": args.path,
+                    "temperature": 0,
+                    "num_thread": args.num_thread,
+                    "timeout_seconds": timeout_seconds,
+                    "system_prompt": system_prompt,
+                    "prompt_sha256": sha256(system_prompt.encode()).hexdigest(),
+                    "history": [asdict(message) for message in history],
+                    "selected_split": args.split,
+                    "repeat_ids": args.repeat_ids,
+                },
             )
-            identity = ollama_identity(args.ollama_url, args.model_id)
-            output["answering_configuration"] = {
-                **identity,
-                "context_tokens": args.context_tokens,
-                "answer_tokens": args.answer_tokens,
-                "temperature": 0,
-                "num_thread": 2,
-                "seed": args.seed,
-                "max_iterations": args.max_iterations,
-                "budget": args.budget,
-                "threshold": args.threshold,
-                "include_ranking_diagnostics": not args.omit_ranking_diagnostics,
-                "system_prompt": SYSTEM_PROMPT,
-                "prompt_sha256": sha256(SYSTEM_PROMPT.encode()).hexdigest(),
-                "tokenizer_identity": counter.configuration_id,
-                "counting_method": counter.method,
-                "cross_model_tokenizer_proxy": isinstance(counter, DeclaredProxyCounter),
-                "selected_split": args.split,
-                "repeat_ids": args.repeat_ids,
-            }
             queries = [
                 q
                 for q in dataset.queries
@@ -538,11 +731,12 @@ def main() -> None:
                 raise ValueError("Query selection is empty or contains unknown/out-of-split IDs.")
             if not set(args.repeat_ids) <= {q.query_id for q in queries}:
                 raise ValueError("Repeat IDs must belong to the selected primary query set.")
-            output["planned_query_ids"] = [q.query_id for q in queries]
+            record_identity(output, "planned_query_ids", [q.query_id for q in queries])
             if args.path != "dense" and not args.qdrant_url:
                 raise ValueError("Non-dense paths require the explicit local Qdrant setup.")
             if args.path == "reranked" and not args.reranking_reference:
                 raise ValueError("Reranked answers require the explicit local reranker.")
+            answered = {(row["query_id"], row["repeat"]) for row in output["queries"]}
             with indexed_pipeline(
                 dataset.corpus,
                 args.embedding_reference,
@@ -550,17 +744,20 @@ def main() -> None:
                 qdrant_url=args.qdrant_url,
                 reranking_reference=args.reranking_reference,
             ) as (paths, config):
-                output["retrieval_configuration"] = config
+                record_identity(output, "retrieval_configuration", config)
                 for query in queries:
                     current_query_id = query.query_id
                     for repeat in range(2 if query.query_id in args.repeat_ids else 1):
+                        if (query.query_id, repeat) in answered:
+                            continue
                         gateway = EvaluationOllamaGateway(
                             counter=counter,
-                            context_tokens=args.context_tokens,
-                            seed=args.seed,
+                            context_tokens=setup["context_tokens"],
+                            seed=setup["seed"],
+                            num_thread=args.num_thread,
                             base_url=args.ollama_url,
                             model_name=args.model_id,
-                            timeout_seconds=120,
+                            timeout_seconds=timeout_seconds,
                         )
                         row = run_query(
                             query,
@@ -568,16 +765,22 @@ def main() -> None:
                             counter,
                             gateway,
                             model_id=args.model_id,
-                            budget=args.budget,
-                            threshold=args.threshold,
-                            include_diagnostics=not args.omit_ranking_diagnostics,
-                            answer_tokens=args.answer_tokens,
-                            max_iterations=args.max_iterations,
-                            history=load_history(args.history_file) if args.history_file else (),
+                            budget=tuned["budget"],
+                            threshold=tuned["threshold"],
+                            include_diagnostics=not tuned["omit_ranking_diagnostics"],
+                            answer_tokens=tuned["answer_tokens"],
+                            max_iterations=tuned["max_iterations"],
+                            history=history,
                             repeat=repeat,
+                            app_settings=app_settings,
                         )
+                        if row["outcome"] == "failed":
+                            # An unreachable server stops the run here, resumable, instead of
+                            # recording every remaining question as a failed answer.
+                            ollama_identity(args.ollama_url, args.model_id)
                         row["provider_requests"] = gateway.payloads
                         output["queries"].append(row)
+                        gateway = None
                         args.output.parent.mkdir(parents=True, exist_ok=True)
                         write_artifact(args.output, output)
             output["run_status"] = "completed"
@@ -585,21 +788,21 @@ def main() -> None:
                 output["queries"],
                 expected_query_ids=output.get("planned_query_ids"),
             )
+        except ResumeError as exc:
+            raise SystemExit(str(exc)) from exc  # Leave the saved run exactly as it was.
         except KeyboardInterrupt:
             output["run_status"] = "interrupted"
-            output["interrupted_query"] = {
-                "query_id": current_query_id,
-                "provider_requests": gateway.payloads if gateway else [],
-                "note": "Unfinished request is not an observed completed answer.",
-            }
+            output["interrupted_query"] = unfinished_request(current_query_id, gateway)
             output["failures"].append(
                 {
                     "error_type": "KeyboardInterrupt",
-                    "message": "Run interrupted; checkpoint retained.",
+                    "message": "Run interrupted; checkpoint retained. Continue with --resume.",
                 }
             )
         except Exception as exc:
             output["run_status"] = "failed"
+            if gateway is not None:
+                output["interrupted_query"] = unfinished_request(current_query_id, gateway)
             output["failures"].append({"error_type": type(exc).__name__, "message": str(exc)})
     args.output.parent.mkdir(parents=True, exist_ok=True)
     write_artifact(args.output, output)
