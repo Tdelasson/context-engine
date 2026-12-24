@@ -1,6 +1,6 @@
 # ADR-012: Optional local cross-encoder reranking
 
-- **Status:** Accepted for optional composition; default adoption pending evaluation
+- **Status:** Accepted; adopted as the default by ADR-019
 - **Date:** 2026-10-10
 - **Related issue:** #68
 

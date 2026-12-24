@@ -397,7 +397,8 @@ def test_system_reports_tools_presets_dependencies_and_settings() -> None:
         "embeddings",
         "vector_store",
     ]
-    assert system["settings"]["retrieval_strategy"] == "dense"
+    assert system["settings"]["retrieval_strategy"] == "hybrid"
+    assert system["settings"]["reranking_enabled"] is True
     assert system["active_run_id"] is None
 
 

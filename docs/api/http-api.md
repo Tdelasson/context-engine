@@ -39,7 +39,8 @@ All paths are under `/api/v1`. Responses are structured data; clients derive dis
 In a run, `tool_results[].output` is the model output: exactly what the model saw.
 `traces[].diagnostics` holds runtime-only tool diagnostics, which were never sent to the model,
 or `null`. `search_documents` records its evidence-selection report there as
-`diagnostics.selection` (ADR-017).
+`diagnostics.selection` (ADR-017), and ranking stages per returned passage under
+`diagnostics.ranking` (ADR-019). Ranking stages are no longer in `tool_results[].output`.
 
 ## Event stream
 

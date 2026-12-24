@@ -78,6 +78,19 @@ def test_chunk_environment_settings_are_explicit(monkeypatch: pytest.MonkeyPatch
     assert settings.chunk_max_input_tokens == 96 and settings.chunk_overlap_tokens == 0
 
 
+def test_hybrid_with_reranking_is_the_default_and_dense_stays_available(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    for name in ("CONTEXT_ENGINE_RETRIEVAL_STRATEGY", "CONTEXT_ENGINE_RERANKING_ENABLED"):
+        monkeypatch.delenv(name, raising=False)
+    settings = ApplicationSettings.from_environment()
+    assert (settings.retrieval_strategy, settings.reranking_enabled) == ("hybrid", True)
+    monkeypatch.setenv("CONTEXT_ENGINE_RETRIEVAL_STRATEGY", "dense")
+    monkeypatch.setenv("CONTEXT_ENGINE_RERANKING_ENABLED", "false")
+    settings = ApplicationSettings.from_environment()
+    assert (settings.retrieval_strategy, settings.reranking_enabled) == ("dense", False)
+
+
 def test_lexical_strategy_is_application_controlled(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("CONTEXT_ENGINE_RETRIEVAL_STRATEGY", "lexical")
     monkeypatch.setenv("CONTEXT_ENGINE_LEXICAL_COLLECTION", "lexical-test")
@@ -93,6 +106,7 @@ def test_hybrid_budgets_are_environment_owned(monkeypatch: pytest.MonkeyPatch) -
     monkeypatch.setenv("CONTEXT_ENGINE_HYBRID_DENSE_CANDIDATES", "12")
     monkeypatch.setenv("CONTEXT_ENGINE_HYBRID_LEXICAL_CANDIDATES", "18")
     monkeypatch.setenv("CONTEXT_ENGINE_HYBRID_FINAL_RESULTS", "10")
+    monkeypatch.setenv("CONTEXT_ENGINE_RERANKING_CANDIDATES", "10")
     settings = ApplicationSettings.from_environment()
     assert (
         settings.hybrid_dense_candidates,

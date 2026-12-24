@@ -39,7 +39,7 @@ Milestones 1–4 are complete and milestone 5 (Modern RAG) is in its final stage
 | Tool runtime: validation, policy, human approval, tracing | Done |
 | Local embeddings, Qdrant vector search, retrieval benchmark | Done |
 | Document processing (text, Markdown, PDF), chunking, durable ingestion | Done |
-| Lexical BM25, hybrid retrieval, cross-encoder reranking, evidence selection | Done, optional (dense retrieval is the default) |
+| Lexical BM25, hybrid retrieval, cross-encoder reranking, evidence selection | Done (hybrid with reranking is the default; evidence selection is optional) |
 | Typed run events, core application facade, and `/api/v1` HTTP API with a live event stream | Done |
 | Configurable tool approval with an interactive approve/reject flow | Done |
 | React app: run thread, live technical inspector, and Knowledge sources screen (replaces the Streamlit workbench) | Done |
@@ -59,7 +59,7 @@ Docker.
 ```bash
 git clone https://github.com/Tdelasson/context-engine.git
 cd context-engine
-python -m pip install -e ".[api,pdf]"
+python -m pip install -e ".[api,pdf]" "huggingface-hub>=0.34"
 docker run --rm -p 6333:6333 qdrant/qdrant
 ```
 
@@ -67,6 +67,8 @@ In a second terminal, build the React app and start the API, which also serves t
 
 ```bash
 ollama pull llama3.2:1b
+hf download cross-encoder/ms-marco-MiniLM-L6-v2 config.json model.safetensors \
+  tokenizer.json tokenizer_config.json special_tokens_map.json vocab.txt
 cd frontend
 npm ci
 npm run build
@@ -75,6 +77,7 @@ python -m context_engine.api --static-dir frontend/dist
 ```
 
 Open `http://127.0.0.1:8000`. The first start downloads a small embedding model.
+The reranking model (about 92 MB) is only read from local files, so download it first as above.
 Configuration, optional retrieval strategies, and troubleshooting are in the
 [app guide](docs/product/agent-workbench.md).
 

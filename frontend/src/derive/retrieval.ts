@@ -69,7 +69,7 @@ function parseStage(raw: unknown): StageScore | null {
   }
 }
 
-function parseEvidence(raw: unknown): EvidenceItem | null {
+function parseEvidence(raw: unknown, ranking: JsonRecord): EvidenceItem | null {
   if (!isRecord(raw)) return null
   const documentId = asString(raw.document_id)
   const score = asNumber(raw.score)
@@ -80,7 +80,7 @@ function parseEvidence(raw: unknown): EvidenceItem | null {
     content: asString(raw.content) ?? '',
     truncated: asBoolean(raw.content_truncated) ?? false,
     metadata: isRecord(raw.metadata) ? raw.metadata : {},
-    stages: asList(raw.diagnostics)
+    stages: asList(ranking[documentId])
       .map(parseStage)
       .filter((stage): stage is StageScore => stage !== null),
   }
@@ -135,8 +135,8 @@ function stageCandidates(evidence: EvidenceItem[], match: (strategy: string) => 
  * `search_documents` result. Returns null when the run has no such result (yet): retrieval
  * stages do not emit live events, so they appear once the run has finished.
  *
- * The evidence comes from the result's model output. The selection report is runtime-only,
- * so it comes from the diagnostics on the trace of the same call.
+ * The evidence comes from the result's model output. Ranking stages and the selection report
+ * are runtime-only, so they come from the diagnostics on the trace of the same call.
  */
 export function deriveRetrieval(
   run: RunDetail,
@@ -148,9 +148,6 @@ export function deriveRetrieval(
   const output = result?.output
   if (!isRecord(output)) return null
 
-  const evidence = asList(output.results)
-    .map(parseEvidence)
-    .filter((item): item is EvidenceItem => item !== null)
   // Match the invocation id, which live calls often leave null. Each call has one result and
   // one trace in the same order, so requiring a successful trace still pairs the latest
   // successful search result with its own trace when every id is null.
@@ -160,6 +157,10 @@ export function deriveRetrieval(
       item.status === 'success' &&
       item.invocation_id === result?.invocation_id,
   )
+  const ranking = isRecord(trace?.diagnostics?.ranking) ? trace.diagnostics.ranking : {}
+  const evidence = asList(output.results)
+    .map((item) => parseEvidence(item, ranking))
+    .filter((item): item is EvidenceItem => item !== null)
   const selection = parseSelection(trace?.diagnostics?.selection)
   const strategies = new Set(evidence.flatMap((item) => item.stages.map((stage) => stage.strategy)))
   const hybridActive = [...strategies].some((s) => s === 'hybrid' || s.startsWith('hybrid_') || s === 'lexical')
@@ -201,7 +202,7 @@ export function deriveRetrieval(
       enabled: rerankingActive,
       summary: rerankingActive
         ? `${rerankModel?.modelId ?? 'cross-encoder'} · ${rerankCandidates ?? '?'} candidates`
-        : 'Disabled by default',
+        : 'Turned off',
       durationSeconds: stageDuration(evidence, (s) => s === 'reranking'),
     },
     {

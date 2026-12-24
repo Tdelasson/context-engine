@@ -431,10 +431,10 @@ work is evaluation.
 * [#68](https://github.com/Tdelasson/context-engine/issues/68) — Optional local cross-encoder reranking (PR #73). See the [reranking experiment](../experiments/m5-local-reranking.md).
 * [#69](https://github.com/Tdelasson/context-engine/issues/69) — Optional deterministic evidence selection within a pinned-tokenizer budget (PR #76). See the [selection experiment](../experiments/m5-evidence-selection.md).
 
-Dense retrieval remains the default. On the four-source, nine-question M5 corpus, lexical,
-hybrid, reranked, and budget-selected retrieval did not show a held-out gain that justified
-changing it, so they are optional, application-configured strategies. That corpus is too
-small to separate the strategies, which is what the remaining work addresses.
+Hybrid retrieval with reranking is the default (ADR-019). The four-source, nine-question M5
+corpus was too small to separate the strategies. On the larger technical set (#77), reranked
+hybrid retrieval found 70.9% of the held-out evidence against 50.0% for dense. Evidence
+selection remains optional.
 
 ## Remaining Work
 
@@ -443,8 +443,8 @@ small to separate the strategies, which is what the remaining work addresses.
 * [#79](https://github.com/Tdelasson/context-engine/issues/79) — End-to-end answer quality and complete-request context usage.
 * [#80](https://github.com/Tdelasson/context-engine/issues/80) — Latency, memory, and capacity at realistic scale.
 
-Draft PR #81 addresses #77–#79 with provisional results; its labels are not yet
-independently reviewed and its answer-quality run is incomplete. Query transformation
+PR #81 merged the dataset, ablations, and answer runner for #77–#79. An AI reviewed the
+labels; the answer-quality run is incomplete. PR #107 measured search latency for #80. Query transformation
 has not been implemented and has no issue yet. Metadata extraction is limited to
 source, heading, and page provenance recorded during processing and chunking.
 
@@ -704,8 +704,8 @@ Context Engine v1.0 should demonstrate:
 * [x] Embedding generation
 * [x] Vector search
 * [ ] Modern RAG (pipeline implemented; evaluation in progress)
-* [x] Hybrid retrieval (optional; dense remains the default)
-* [x] Reranking (optional; disabled by default)
+* [x] Hybrid retrieval (default)
+* [x] Reranking (default)
 * [ ] Local LLM inference
 * [ ] Inference benchmarking
 * [ ] Agent evaluation
@@ -772,8 +772,8 @@ Context Engine v1.0 should demonstrate:
 * [x] Establish the M5 chunked dense benchmark (#64, PR #71), with evidence-span evaluation and recorded dense comparisons.
 * [x] Add and benchmark lexical BM25 (#66), hybrid retrieval (#67), and optional reranking (#68) against the M5 evidence-span dense baseline.
 * [x] Add optional deterministic evidence selection and application-controlled token budgeting (#69), with paired dense/hybrid-reranked comparisons.
-* [ ] Expand the RAG dataset and run controlled ablations (#77, #78; draft PR #81).
-* [ ] Measure end-to-end answer quality (#79; draft PR #81).
+* [ ] Expand the RAG dataset and run controlled ablations (#77, #78; PR #81).
+* [ ] Measure end-to-end answer quality (#79; PR #81).
 * [ ] Benchmark latency, memory, and capacity at realistic scale (#80).
 * [ ] Decide whether query transformation is in M5 scope.
 

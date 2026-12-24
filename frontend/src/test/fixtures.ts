@@ -129,17 +129,21 @@ export const SEARCH_OUTPUT_FULL = {
       content: 'Policy is applied before execution.',
       content_truncated: false,
       metadata: { source_kind: 'preloaded', source_name: 'architecture.md' },
-      diagnostics: [
-        stage('hybrid_dense', 'cosine', 0.74, 1),
-        stage('hybrid_lexical', 'bm25', 11.2, 3),
-        stage('hybrid', 'rrf', 0.032, 1, { candidate_count: 20, duration_seconds: 0.012 }),
-        stage('reranking', 'cross_encoder', 8.4, 1, {
-          model_id: 'cross-encoder/ms-marco-MiniLM-L6-v2',
-          candidate_count: 20,
-          duration_seconds: 0.4,
-        }),
-      ],
     },
+  ],
+}
+
+/** Runtime-only ranking stages that the search tool records on its trace, by document id. */
+export const RANKING_DIAGNOSTICS = {
+  'architecture.md#chunk-0007': [
+    stage('hybrid_dense', 'cosine', 0.74, 1),
+    stage('hybrid_lexical', 'bm25', 11.2, 3),
+    stage('hybrid', 'rrf', 0.032, 1, { candidate_count: 20, duration_seconds: 0.012 }),
+    stage('reranking', 'cross_encoder', 8.4, 1, {
+      model_id: 'cross-encoder/ms-marco-MiniLM-L6-v2',
+      candidate_count: 20,
+      duration_seconds: 0.4,
+    }),
   ],
 }
 

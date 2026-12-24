@@ -3,7 +3,7 @@
 **Status:** M4 foundation (sections 1–10) with implemented M5 extensions (later sections)  
 **Last updated:** 2026-11-11
 
-Sections 1–10 describe the M4 embedding and semantic retrieval foundation, which remains the default dense retrieval path. The sections after them describe the M5 Modern RAG layer built on top: processing, chunking, source lifecycle, lexical and hybrid retrieval, reranking, and evidence selection.
+Sections 1–10 describe the M4 embedding and semantic retrieval foundation, which is still used on its own as an option and as one half of hybrid retrieval. The sections after them describe the M5 Modern RAG layer built on top: processing, chunking, source lifecycle, lexical and hybrid retrieval, reranking, and evidence selection.
 
 ## 1. Purpose
 
@@ -355,10 +355,10 @@ M5 builds the modern RAG layer on top of this foundation. Implemented, and descr
 - structure-aware chunking;
 - lexical BM25 retrieval;
 - hybrid retrieval with reciprocal rank fusion;
-- optional cross-encoder reranking; and
+- cross-encoder reranking; and
 - optional evidence selection within a token budget.
 
-Query transformation is not implemented. Dense retrieval remains the default; the other strategies are opt-in.
+Query transformation is not implemented. Hybrid retrieval with reranking is the default (ADR-019); dense and lexical retrieval remain available on their own.
 
 The M4 layer stays focused on making the underlying semantic retrieval primitive correct, measurable, and replaceable.
 
@@ -493,7 +493,6 @@ fixtures remain unchanged. See
 [the staged evaluation report](../experiments/english-technical-rag-evaluation.md).
 SearchDocumentsToolConfig.include_ranking_diagnostics can explicitly omit ranking
 stage details from model-visible evidence while preserving content, scores and all
-canonical source metadata; selected ranking details remain in the tool's runtime
-diagnostics, but the inspector does not show them when they are omitted.
-Default rendering remains available. This changes evidence serialization, not ranking
+canonical source metadata. The app omits them; the inspector reads them from the tool's
+runtime diagnostics instead. Default rendering remains available to benchmarks. This changes evidence serialization, not ranking
 or the raw JSON versus complete provider-context accounting boundary.

@@ -29,7 +29,7 @@ from context_engine.retrieval.local_cross_encoder import (
 from context_engine.retrieval.reranking import RerankingRetriever, RerankingRetrieverConfig
 from context_engine.tools import ToolRegistry
 from context_engine.tools.calculator.tool import Calculator
-from context_engine.tools.retrieval import SearchDocumentsTool
+from context_engine.tools.retrieval import SearchDocumentsTool, SearchDocumentsToolConfig
 
 
 @dataclass(frozen=True, slots=True)
@@ -192,12 +192,17 @@ def configure_reranking(upstream: Retriever, settings: ApplicationSettings) -> R
 def configure_evidence_selection(
     retriever: Retriever, settings: ApplicationSettings
 ) -> SearchDocumentsTool:
-    """Compose optional selection after retrieval/reranking without altering runtime policy."""
+    """Compose optional selection after retrieval/reranking without altering runtime policy.
+
+    Ranking details stay on the trace: with hybrid reranking they nearly double the tool
+    output, which can push the question out of a small model's context.
+    """
     if not settings.evidence_selection_enabled:
-        return SearchDocumentsTool(retriever)
+        return SearchDocumentsTool(
+            retriever, config=SearchDocumentsToolConfig(include_ranking_diagnostics=False)
+        )
     from context_engine.models.evidence_counting import QwenEvidenceTokenCounter
     from context_engine.retrieval.evidence_selection import EvidenceSelectionConfig
-    from context_engine.tools.retrieval import SearchDocumentsToolConfig
 
     try:
         counter = QwenEvidenceTokenCounter(
@@ -208,6 +213,7 @@ def configure_evidence_selection(
             config=SearchDocumentsToolConfig(
                 top_k=settings.evidence_max_results,
                 candidate_limit=settings.evidence_candidate_limit,
+                include_ranking_diagnostics=False,
             ),
             selection_config=EvidenceSelectionConfig(
                 settings.evidence_token_budget,

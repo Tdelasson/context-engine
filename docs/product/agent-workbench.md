@@ -6,14 +6,23 @@ locally. It replaced the Streamlit workbench in #93.
 ## Setup
 
 1. Activate the project's Python environment and install dependencies with
-   `python -m pip install -e ".[api,pdf,dev]"`.
+   `python -m pip install -e ".[api,pdf,dev]" "huggingface-hub>=0.34"`. Older versions of
+   `huggingface-hub` do not have the `hf` command used in step 4.
 2. Start Docker Desktop, then local Qdrant on `http://127.0.0.1:6333`:
    `docker run --rm --name context-engine-qdrant -p 6333:6333 qdrant/qdrant`.
 3. Install/start Ollama and pull a small tool-capable model, for example
    `ollama pull llama3.2:3b`. Use a quantization suitable for the local hardware;
    inspect the installed model with `ollama show llama3.2:3b`.
-4. Set any non-default environment variables listed below.
-5. Build the React app and start the API (below), and wait for preloaded-document ingestion
+4. Download the reranking model (about 92 MB). The app only reads it from local files and
+   does not start without it:
+
+   ```bash
+   hf download cross-encoder/ms-marco-MiniLM-L6-v2 config.json model.safetensors \
+     tokenizer.json tokenizer_config.json special_tokens_map.json vocab.txt
+   ```
+
+5. Set any non-default environment variables listed below.
+6. Build the React app and start the API (below), and wait for preloaded-document ingestion
    to finish.
 
 Initial embedding-model setup can require a download; subsequent inference runs locally.
@@ -38,7 +47,8 @@ The default configuration uses:
 
 - Ollama: `http://localhost:11434`
 - Qdrant: `http://127.0.0.1:6333`
-- collection: `context-engine-workbench-m5-v1`
+- search: hybrid (dense and lexical) with reranking
+- collection: `context-engine-workbench-m5-bm25-v1`
 - embedding model: `sentence-transformers/all-MiniLM-L6-v2`
 - chunk budget: 128 tokens including heading context/special tokens; overlap: up to 16 tokens
 - five uploads maximum across `.txt`, `.md`, and `.pdf`
@@ -85,7 +95,7 @@ The source list shows chunk counts and ingestion outcomes. Same-name uploads rep
 previous chunks; individual delete and clear actions remove all chunks for the persisted
 uploaded sources, including after restart. Preloaded sources remain indexed.
 
-Context assembly remains future work. Hybrid retrieval and local reranking are optional as described below.
+Context assembly remains future work. Search uses hybrid retrieval with local reranking by default, as described below.
 
 ## Verification
 
@@ -192,21 +202,32 @@ text/PDF processing, chunk coverage and token limits, embedding composition, pag
 in search evidence, and tool policy enforcement. They use controlled model/tokenizer fixtures;
 live inference and retrieval-quality benchmarking remain separate checks.
 
-## Optional local reranking
+## Hybrid search with reranking (default)
 
-Reranking is disabled by default. Install `python -m pip install -e ".[reranking]"`
-and explicitly prepare `cross-encoder/ms-marco-MiniLM-L6-v2` before enabling it:
+The app combines dense and lexical search, then reranks 20 candidates with
+`cross-encoder/ms-marco-MiniLM-L6-v2`. This found the most evidence in
+[our evaluation](../experiments/technical-independent-label-review.md) and typically takes
+[about half a second per search](../experiments/search-latency.md) on a laptop CPU. See ADR-019.
+
+To go back to dense search, which needs no reranking model:
 
 ```bash
-hf download cross-encoder/ms-marco-MiniLM-L6-v2 --revision 233902d25c440f23af6f7d6e94d2946bac0bee0a
-export CONTEXT_ENGINE_RERANKING_ENABLED=true
-export CONTEXT_ENGINE_RERANKING_MODEL_REFERENCE=/absolute/path/to/prepared/snapshot
+export CONTEXT_ENGINE_RETRIEVAL_STRATEGY=dense
+export CONTEXT_ENGINE_RERANKING_ENABLED=false
 ```
 
+**Upgrading:** hybrid search uses its own collection (`CONTEXT_ENGINE_LEXICAL_COLLECTION`).
+Files uploaded while dense was the default are kept in the old collection but do not appear;
+upload them again. Hybrid search needs Qdrant 1.16.3 or newer.
+
+To use a model stored elsewhere, set `CONTEXT_ENGINE_RERANKING_MODEL_REFERENCE` to its
+absolute path. If you lower `CONTEXT_ENGINE_HYBRID_FINAL_RESULTS` below 20, lower
+`CONTEXT_ENGINE_RERANKING_CANDIDATES` to match.
+
 The workbench always loads this model offline with remote code disabled. Model preparation
-is an explicit setup operation. Enabled initialization failures are labeled `reranking`;
-enabled scoring/input failures appear in structured tool results and traces. Set enabled
-back to `false` to intentionally compare the same upstream retrieval without reranking.
+is an explicit setup operation. Initialization failures are labeled `reranking`;
+scoring/input failures appear in structured tool results and traces. Set
+`CONTEXT_ENGINE_RERANKING_ENABLED=false` to compare the same upstream retrieval without reranking.
 
 Additional application settings: `CONTEXT_ENGINE_RERANKING_REVISION` (optional),
 `CONTEXT_ENGINE_RERANKING_DEVICE` (`cpu`), `CONTEXT_ENGINE_RERANKING_CANDIDATES` (20),
@@ -227,7 +248,7 @@ prepared snapshot and `pytest tests/integration/test_local_reranking_integration
 
 Set `CONTEXT_ENGINE_RETRIEVAL_STRATEGY=lexical` to compose standalone lexical search
 through the same registered `search_documents` tool and policy/runtime boundary.
-Dense remains the default (`dense`). Lexical uses a separate explicitly named
+The default is `hybrid`. Lexical and hybrid use a separate explicitly named
 combined collection: `CONTEXT_ENGINE_LEXICAL_COLLECTION` defaults to
 `context-engine-workbench-m5-bm25-v1`. Upload/replacement/deletion/recovery operate
 on this selected collection. Switching strategy selects that collection; reingest
@@ -252,14 +273,14 @@ cost; fixture tests are not performance measurements.
 
 ### Hybrid retrieval
 
-Set `CONTEXT_ENGINE_RETRIEVAL_STRATEGY=hybrid` to compose dense and lexical searches
+The default strategy, `hybrid`, composes dense and lexical searches
 on `CONTEXT_ENGINE_LEXICAL_COLLECTION`, ingested by the same source lifecycle owner.
 The application controls `CONTEXT_ENGINE_HYBRID_DENSE_CANDIDATES` (20),
 `CONTEXT_ENGINE_HYBRID_LEXICAL_CANDIDATES` (20),
 `CONTEXT_ENGINE_HYBRID_FINAL_RESULTS` (20 maximum), and
 `CONTEXT_ENGINE_HYBRID_SMOOTHING` (60). The normal search tool still requests three
 results. Requests above the configured maximum fail explicitly. Dense and lexical
-standalone strategies remain available; dense remains the default. A failing
+standalone strategies remain available. A failing
 branch or observed source update fails hybrid search, requiring retry/recovery.
 See ADR-013 for consistency limits and the experiment for measured trade-offs.
 
@@ -285,8 +306,8 @@ The answering model must already be available in Ollama. The tokenizer directory
 downloads files or model weights. Existing application dependencies provide the tokenizers runtime.
 Other models, revisions, missing tokenizer files, and invalid limits fail explicitly.
 
-Budget the complete sorted JSON evidence object (query, count, passages, citations, metadata,
-and original ranking diagnostics), counted without truncation or added special tokens.
+Budget the complete sorted JSON evidence object (query, count, passages, citations, and
+metadata), counted without truncation or added special tokens.
 Whole passages exceeding the existing 2,000-character resource limit are excluded instead of
 clipped. Selection preserves supplied ranks/scores/citations, skips non-fitting candidates,
 and continues to later candidates. Candidate count/result count remain independent bounds.
@@ -296,7 +317,7 @@ The evidence panel identifies selected whole passages. The search tool's trace c
 selection report as `diagnostics.selection`: original ranks/scores, exclusions, comparable
 overlap, status, final tokenizer count and effective configuration identity. These selection
 reports are runtime-only tool diagnostics and never part of the model output (ADR-017);
-original retrieval diagnostics remain counted and model-visible. Empty/no-fit outcomes do not assert that the question is answerable.
+ranking stages are also kept on the trace only, as `diagnostics.ranking` (ADR-019). Empty/no-fit outcomes do not assert that the question is answerable.
 
 The hard limit applies to the pinned tokenizer's raw evidence encoding. Ollama/GGUF parity
 is not verified. The provider tool wrapper/chat template, instructions, conversation history,
@@ -304,7 +325,7 @@ tool definitions, other calls and reserved answer tokens are not included. Repea
 accumulate evidence in history. The application/request owner still owns full-request limits;
 this setting is not a model-context guarantee. See
 [the selection benchmark](../experiments/m5-evidence-selection.md) and ADR-014 for measured
-coverage regressions and limits. Selection and reranking remain optional, with dense default.
+coverage regressions and limits. Selection remains optional.
 
 ## Opt-in quality evaluation
 

@@ -283,9 +283,14 @@ tokenizer:
 
 ```bash
 python -m benchmarks.benchmark_rag_answers --setup app --model-id llama3.2:1b \
-  --embedding-reference "$L6_SNAPSHOT" --ollama-url "$EVALUATION_OLLAMA_URL" \
+  --embedding-reference "$L6_SNAPSHOT" --reranking-reference "$RERANKER_SNAPSHOT" \
+  --qdrant-url "$EVALUATION_QDRANT_URL" --ollama-url "$EVALUATION_OLLAMA_URL" \
   --split all --output /tmp/app-answers.json.gz
 ```
+
+`--setup app` reads the app's `CONTEXT_ENGINE_*` environment variables. Without any, it uses
+the app's default search, hybrid with reranking since ADR-019. Use `--path`
+to test another one.
 
 The app prompt does not ask for citations or abstention, so expect low citation-based
 task success there; read factual correctness and fact completeness separately. To run

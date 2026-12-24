@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, replace
 from math import isfinite
 from typing import TypeAlias
@@ -124,6 +124,7 @@ class SearchDocumentsTool:
             return ToolOutput(
                 model=selection.output,
                 diagnostics={
+                    **_ranking_diagnostics(selection.selected),
                     "selection": {
                         "status": selection.status,
                         "token_count": selection.token_count,
@@ -133,13 +134,6 @@ class SearchDocumentsTool:
                         "counting_method": self._selector.counter.method,
                         "answering_model": self._selector.counter.model_id,
                         "include_ranking_diagnostics": (self._config.include_ranking_diagnostics),
-                        "ranking_diagnostics": {
-                            result.document.document_id: [
-                                asdict(stage) for stage in result.diagnostics
-                            ]
-                            for result in selection.selected
-                            if result.diagnostics
-                        },
                         "candidates": [asdict(item) for item in selection.diagnostics],
                     },
                 },
@@ -147,11 +141,13 @@ class SearchDocumentsTool:
         bounded_results = tuple(raw_results)[: self._config.top_k]
         results = [self._serialize_result(result) for result in bounded_results]
 
-        return {
+        output: dict[str, object] = {
             "query": query,
             "result_count": len(results),
             "results": results,
         }
+        ranking = _ranking_diagnostics(bounded_results)
+        return ToolOutput(model=output, diagnostics=ranking) if ranking else output
 
     def _serialize_result(
         self, result: SearchResult, *, preserve_content: bool = False
@@ -192,6 +188,19 @@ class SearchDocumentsTool:
                 for stage in result.diagnostics
             ]
         return serialized
+
+
+def _ranking_diagnostics(results: Sequence[SearchResult]) -> dict[str, object]:
+    """Record each returned passage's ranking stages for the trace, by document ID."""
+    ranking = {
+        result.document.document_id: [
+            _normalize_json_mapping(asdict(stage), path="diagnostics")
+            for stage in result.diagnostics
+        ]
+        for result in results
+        if result.diagnostics
+    }
+    return {"ranking": ranking} if ranking else {}
 
 
 def _normalize_json_mapping(
