@@ -25,6 +25,26 @@ method missed, pooled over all four methods.
 The [ledger](../../benchmarks/data/retrieval/evidence-review-2026-12-24.json) lists every
 decision; v1 and v2 are unchanged.
 
+## Second pass over the 42 corrections
+
+The same AI read every corrected label against its source text again on 2026-12-24 and agreed with
+41 of 42. This was a second pass, not an independent review, so the records stay `draft`.
+
+The disagreement is `decimal-setcontext`. Its added passage names `setcontext` but does not say
+that the change applies to the active thread, which the reference fact does. Without that passage,
+dense, lexical and hybrid each score 1.8 points lower and reranked is unchanged. The label was kept,
+because removing it after seeing the scores would favour the method that already leads.
+
+## What the questions do not cover
+
+- Only Python documentation in English, in six held-out topic groups.
+- No private documents, music or DJ data, which is what the first application needs.
+- No ambiguous questions, long troubleshooting tasks or follow-up questions.
+- The unanswerable questions ask about fictional private facts and are easy to recognise.
+- One simple PDF in the main set, with no scans, tables or multi-column pages.
+
+A set for the DJ application needs its own documents and questions, with new held-out ones.
+
 ## Held-out results
 
 The saved rankings and passages are the same as before; only the grading changed. Recall is the

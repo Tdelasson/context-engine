@@ -8,6 +8,7 @@ import re
 from dataclasses import asdict, replace
 from hashlib import sha256
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 from urllib.request import Request, urlopen
 
@@ -133,11 +134,14 @@ class RecordingGateway:
             )
         record: dict[str, Any] = {"request": asdict(request)}
         self.interactions.append(record)
+        started = perf_counter()
         try:
             response = self.gateway.generate(request)
         except Exception as exc:
             record["error"] = {"error_type": type(exc).__name__, "message": str(exc)}
             raise
+        finally:
+            record["seconds"] = perf_counter() - started
         record["response"] = asdict(response)
         return response
 

@@ -5,6 +5,8 @@ labels. Consult the [review findings and v2 rescored results](technical-evidence
 for current measurements; the original labels/artifacts below remain preserved.
 No retrieval settings were retuned. The current labels are v3; see the
 [independent AI label review](technical-independent-label-review.md) for current scores.
+Finished follow-ups: [ablation findings](rag-ablation-findings.md) and
+[answer quality](rag-answer-quality.md).
 The runner now defaults to v3, so reproducing
 this report requires explicitly selecting the original v1 manifest.
 
